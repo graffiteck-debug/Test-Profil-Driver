@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TestProfilDriver — Terminal de gestion Candidatures</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #060a13;
+      --bg-surface: #0c1322;
+      --bg-elevated: #121c31;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.45);
+      --accent-blue: #0ea5e9;
+      --accent-cyan: #38bdf8;
+      --accent-deep: #0369a1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 12% 15%, rgba(3, 105, 161, 0.16), transparent 45%),
+        var(--bg-canvas);
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* En-tête institutionnel transport frigorifique */
+    .app-header {
+      background: linear-gradient(180deg, #0f192e 0%, #0a1120 100%);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-cyan);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Logo carré entouré d'un liseré bleu avec majuscules bleues TPD */
+    .tpd-logo {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #0c192e, #070e1b);
+      border: 2px solid var(--accent-cyan);
+      border-radius: 10px;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+
+    .maj-bleue {
+      color: var(--accent-cyan);
+    }
+
+    .header-subtitle {
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    .card-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .scanner-zone {
+      background: rgba(18, 28, 49, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .scanner-frame {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 4 / 3;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #060a13;
+      border: 1px solid var(--border-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-reticle {
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .scan-beam {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), #ffffff, var(--accent-cyan), transparent);
+      box-shadow: 0 0 16px var(--accent-cyan);
+      pointer-events: none;
+    }
+
+    .scanner-frame.scanning .scan-beam {
+      display: block;
+      animation: scanSweep 1.7s ease-in-out infinite;
+    }
+
+    @keyframes scanSweep {
+      0% { top: 6%; }
+      50% { top: 92%; }
+      100% { top: 6%; }
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulseLive 1.5s infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Jauges de télémétrie post-analyse */
+    .telemetry-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .gauge-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-high {
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+    }
+
+    .gauge-mid {
+      background: linear-gradient(90deg, #f97316, #facc15);
+    }
+
+    .gauge-low {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+    }
+
+    /* Tampon document administratif */
+    .stamp {
+      display: inline-block;
+      border: 3px solid #b91c1c;
+      color: #b91c1c;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      text-transform: uppercase;
+      transform: rotate(-4deg);
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .stamp.ok {
+      border-color: #047857;
+      color: #047857;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #officialDoc {
+        display: block !important;
+        box-shadow: none !important;
+        border: 1px solid #000000 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="px-3 py-5 sm:px-6 sm:py-8">
+  <main class="mx-auto max-w-3xl space-y-4">
+    <!-- EN-TÊTE -->
+    <header class="app-header no-print p-4 sm:p-6">
+      <div class="mb-3.5 flex items-center gap-3.5">
+        <div class="tpd-logo" aria-hidden="true">
+          <span class="font-mono-code text-sm font-extrabold tracking-wider maj-bleue">TPD</span>
+        </div>
+        <h1 class="m-0 text-xl font-extrabold leading-snug tracking-tight text-white sm:text-2xl">
+          <span class="block"><span class="maj-bleue">T</span>est<span class="maj-bleue">P</span>rofil<span class="maj-bleue">D</span>river</span>
+          <span class="block text-sm font-semibold text-slate-200 sm:text-base">Concept inspired</span>
+          <span class="block text-xs font-medium text-sky-400 sm:text-sm">by Grimaud</span>
+        </h1>
+      </div>
+
+      <p class="header-subtitle m-0 pl-3 text-sm font-medium text-slate-300 sm:text-base">
+        Application de gestion de Candidatures
+      </p>
+    </header>
+
+    <!-- SCANNER INSTANTANÉ & SCANNER OPTIQUE -->
+    <section class="card-surface no-print p-4 sm:p-6" aria-label="Scanner instantané">
+      <div class="mb-2.5 flex items-center justify-between gap-3">
+        <h2 class="m-0 text-base font-bold text-white sm:text-lg">Scanner instantané</h2>
+        <span class="font-mono-code inline-flex items-center gap-1.5 rounded-full border border-red-500/45 bg-red-500/15 px-3 py-1 text-xs font-bold tracking-wider text-red-200">
+          <span class="live-dot"></span>
+          Live Scan
+        </span>
+      </div>
+
+      <p class="m-0 text-sm text-slate-300 sm:text-[0.95rem]">
+        Télécharge une photo portrait ou plan en pied.
+      </p>
+
+      <!-- SCANNER OPTIQUE -->
+      <div class="scanner-zone mt-4 p-4 text-center sm:p-5">
+        <div id="scannerFrame" class="scanner-frame mb-3">
+          <div id="scannerPlaceholder" class="px-4 text-xs text-slate-400 sm:text-sm">
+            Portrait ou plan pied en attente d'analyse optique.
+          </div>
+          <img id="previewImg" alt="Aperçu du candidat" class="hidden h-full w-full object-cover" />
+          <div class="scanner-reticle"></div>
+          <div class="scan-beam"></div>
+        </div>
+
+        <div id="scannerMeta" class="font-mono-code mb-3 min-h-[1.25rem] text-xs font-semibold text-sky-400">
+          CAPTEUR OPTIQUE PRÊT
+        </div>
+
+        <input type="file" id="photoInput" accept="image/*" class="hidden" />
+
+        <div class="flex flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            id="pickPhotoBtn"
+            class="rounded-lg border border-sky-300/35 bg-gradient-to-br from-sky-500 to-sky-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:from-sky-400 hover:to-sky-600 active:scale-[0.98] sm:text-sm"
+          >
+            📷 Sélectionner une photo
+          </button>
+        </div>
+      </div>
+
+      <!-- TÉLÉMÉTRIE & JAUGES (MASQUÉES AVANT L'ANALYSE DE LA PHOTO) -->
+      <div id="telemetryPanel" class="mt-4 hidden space-y-3" aria-live="polite">
+        <div class="flex items-center justify-between px-1">
+          <span class="font-mono-code text-xs font-bold uppercase tracking-wider text-sky-400">
+            Télémétrie & Indices d'Aptitude Quai
+          </span>
+          <span class="font-mono-code text-[11px] text-slate-400">SCAN OPTIQUE VALIDÉ</span>
+        </div>
+
+        <div id="gaugesContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- ZONE DE RÉSULTAT & BOUTON UNIQUE D'IMPRESSION -->
+      <div id="resultBox" class="mt-4 hidden rounded-xl border border-slate-700/70 bg-slate-900/80 p-4 sm:p-5">
+        <span id="verdictPill" class="font-mono-code mb-2 inline-block rounded-md px-2.5 py-1 text-xs font-bold">
+          VERDICT
+        </span>
+        <h3 id="resultTitle" class="m-0 mb-2 text-base font-bold text-white sm:text-lg"></h3>
+        <p id="resultText" class="m-0 text-sm text-slate-300"></p>
+
+        <div id="actionDocZone" class="mt-4 hidden border-t border-slate-700/70 pt-4">
+          <button
+            type="button"
+            id="docActionBtn"
+            class="rounded-lg border border-sky-300/35 bg-gradient-to-br from-sky-500 to-sky-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:from-sky-400 hover:to-sky-600 active:scale-[0.98] sm:text-sm"
+          ></button>
+          <p id="docCaption" class="mt-2 mb-0 text-xs italic text-slate-400 sm:text-sm"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCUMENT OFFICIEL PARODIQUE (IMPRIMABLE) -->
+    <article id="officialDoc" class="hidden rounded-xl border-2 border-slate-800 bg-white p-5 text-slate-900 shadow-2xl sm:p-7" aria-live="polite">
+      <div class="mb-4 flex items-start justify-between gap-3 border-b-2 border-slate-900 pb-3">
+        <div>
+          <div class="font-mono-code text-xs font-bold tracking-wider text-sky-700">
+            DIVISION LOGISTIQUE SOUS TEMPÉRATURE DIRIGÉE — TPD
+          </div>
+          <h3 id="docTitle" class="mt-1 m-0 text-lg font-extrabold text-slate-900 sm:text-xl"></h3>
+        </div>
+        <span id="docStamp" class="stamp">DOCUMENT</span>
+      </div>
+
+      <div id="docBody" class="space-y-2.5 text-sm leading-relaxed text-slate-800"></div>
+
+      <div class="no-print mt-5 flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          onclick="window.print()"
+          class="rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-600 sm:text-sm"
+        >
+          🖨️ Imprimer ce document
+        </button>
+        <button
+          type="button"
+          onclick="fermerDocument()"
+          class="rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 sm:text-sm"
+        >
+          Fermer l'aperçu
+        </button>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    // Références aux éléments DOM
+    const photoInput = document.getElementById('photoInput');
+    const pickPhotoBtn = document.getElementById('pickPhotoBtn');
+    const scannerFrame = document.getElementById('scannerFrame');
+    const scannerPlaceholder = document.getElementById('scannerPlaceholder');
+    const previewImg = document.getElementById('previewImg');
+    const scannerMeta = document.getElementById('scannerMeta');
+    const telemetryPanel = document.getElementById('telemetryPanel');
+    const gaugesContainer = document.getElementById('gaugesContainer');
+    const resultBox = document.getElementById('resultBox');
+    const verdictPill = document.getElementById('verdictPill');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultText = document.getElementById('resultText');
+    const actionDocZone = document.getElementById('actionDocZone');
+    const docActionBtn = document.getElementById('docActionBtn');
+    const docCaption = document.getElementById('docCaption');
+    const officialDoc = document.getElementById('officialDoc');
+    const docTitle = document.getElementById('docTitle');
+    const docStamp = document.getElementById('docStamp');
+    const docBody = document.getElementById('docBody');
+
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    // Modèles de repli en cas d'indisponibilité réseau
+    const FALLBACK_SCENARIOS = {
+      apte: {
+        categorie: 'apte',
+        verdictBadge: 'APTE AU POSTE PL FRIGO',
+        titre: 'Profil validé pour la distribution sous température dirigée',
+        analyse: 'Regard alerte et résistance apparente au froid. Affectation envisagée sur les tournées du 05 autour de Gap ou sur le 04 vers Sisteron dès 5h00.',
+        jaugeSangFroid: 88,
+        jaugeMatinal: 82,
+        jaugeManutention: 86,
+        boutonTexte: '📄 Imprimer le contrat de travail',
+        sousTexteHumour: 'À retourner signé avec une auréole de café de 5h00 avant que l’exploitation ne change d’avis.',
+        tamponTexte: 'CONTRAT À SIGNER',
+        documentTitre: 'CONTRAT DE TRAVAIL — DISTRIBUTION SOUS TEMPÉRATURE DIRIGÉE',
+        documentParagraphe1: 'Entre la Direction d’Exploitation Frigorifique (TPD) et le Candidat retenu pour les tournées des départements 04 et 05 (Gap, Sisteron, Briançon, Manosque).',
+        documentParagraphe2: 'Article 1 : Le salarié accepte que 5h00 du matin constitue un horaire confortable et prend en charge un ensemble PL frigorifique avec transpalette électrique.'
+      }
+    };
+
+    pickPhotoBtn.addEventListener('click', () => {
+      try {
+        photoInput.value = '';
+        photoInput.click();
+      } catch (err) {
+        scannerMeta.textContent = 'ERREUR D’OUVERTURE DU SÉLECTEUR DE FICHIER';
+      }
+    });
+
+    photoInput.addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      fermerDocument();
+      telemetryPanel.classList.add('hidden');
+      resultBox.classList.add('hidden');
+      pickPhotoBtn.disabled = true;
+      pickPhotoBtn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      try {
+        const dataUrl = await lireFichierBase64(file);
+        previewImg.src = dataUrl;
+        previewImg.classList.remove('hidden');
+        scannerPlaceholder.classList.add('hidden');
+        scannerFrame.classList.add('scanning');
+        scannerMeta.textContent = 'ANALYSE OPTIQUE & RECONNAISSANCE EN COURS...';
+
+        const base64Data = dataUrl.split(',')[1];
+        const mimeType = file.type || 'image/jpeg';
+
+        const resultatIA = await analyserPhotoAvecGemini(base64Data, mimeType);
+
+        scannerFrame.classList.remove('scanning');
+        scannerMeta.textContent = 'ANALYSE TERMINÉE • DOSSIER GÉNÉRÉ';
+        afficherResultatComplet(resultatIA);
+      } catch (err) {
+        scannerFrame.classList.remove('scanning');
+        scannerMeta.textContent = 'ANALYSE TERMINÉE (MODE SECOURS QUAI)';
+        afficherResultatComplet(FALLBACK_SCENARIOS.apte);
+      } finally {
+        pickPhotoBtn.disabled = false;
+        pickPhotoBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    });
+
+    function lireFichierBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Impossible de lire le fichier image'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function fetchAvecBackoff(url, options, tentatives = 4) {
+      let delai = 1000;
+      for (let i = 0; i < tentatives; i++) {
+        const response = await fetch(url, options);
+        if (response.ok) {
+          return response;
+        }
+        if (response.status === 429 || response.status >= 500) {
+          await new Promise((r) => setTimeout(r, delai));
+          delai *= 2;
+        } else {
+          throw new Error(`Erreur HTTP ${response.status}`);
+        }
+      }
+      throw new Error('Délai dépassé après plusieurs tentatives');
+    }
+
+    async function analyserPhotoAvecGemini(base64Data, mimeType) {
+      const systemPrompt = `
+Tu es l'évaluateur satirique mais crédible de TestProfilDriver (division transport frigorifique PL sous température dirigée, style institutionnel STEF).
+Analyse précisément l'image fournie et classe-la dans UNE SEULE de ces 6 catégories :
+1. "apte" : une seule personne (portrait ou plan pied) qui a l'air opérationnelle, réveillée ou motivée pour conduire un poids lourd frigorifique -> bouton "📄 Imprimer le contrat de travail" et phrase humoristique invitante à le retourner signé.
+2. "fatigue" : une seule personne qui a l'air fatiguée, cernée, endormie ou au bout du rouleau -> bouton "🩺 Imprimer l’ordonnance" avec ordonnance médicale humoristique de quai (caféine, sieste en cabine, etc.).
+3. "touriste" : une seule personne au look décalé, pas prête pour la manœuvre ou trop détendue pour le quai -> bouton "♿ Imprimer le dossier RQTH" (Reconnaissance de Qualité de Touriste Heavy) avec aménagements humoristiques.
+4. "animal" : photo contenant un ou plusieurs animaux -> adapte toute l'analyse, les jauges et le document imprimable (ex: "🩺 Imprimer la dérogation vétérinaire de quai") spécifiquement à l'espèce et à l'attitude de l'animal sur la photo.
+5. "groupe" : photo de plusieurs personnes -> adapte toute l'analyse (qui tient le volant, qui regarde sans aider, double équipage) et le document imprimable (ex: "📄 Imprimer l’ordre de mission double équipage").
+6. "objet" : tout autre objet, véhicule seul, paysage, nourriture, chaussure, écran, etc. (aucun humain ni animal candidat) -> réponds avec humour et piquant en faisant remarquer que tu n'es ni idiot ni aveugle, que tu n'as pas de temps à perdre avec un petit rigolo parce que tu as des millions de candidatures à traiter ; mets les jauges à 0 et propose le bouton "🚫 Imprimer l’avis d’expulsion du quai".
+
+RÈGLE GÉOGRAPHIQUE STRICTE :
+- Mentionne les départements 04 et 05 ainsi que leurs villes et secteurs (Gap, Sisteron, Briançon, Manosque, Digne, Embrun, stations de ski, cols) dans "analyse", "documentParagraphe1" et "documentParagraphe2" pour situer les tournées.
+- Sois drôle, percutant, bienveillant et crédible dans le jargon du transport frigorifique (hayon, rolls, chambre froide -25°C/+4°C, départ 5h00, transpalette).
+      `.trim();
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: 'Analyse cette photo pour une candidature au poste de Chauffeur PL distribution de produits sous température dirigée.' },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              categorie: {
+                type: 'STRING',
+                enum: ['apte', 'fatigue', 'touriste', 'animal', 'groupe', 'objet']
+              },
+              verdictBadge: { type: 'STRING' },
+              titre: { type: 'STRING' },
+              analyse: { type: 'STRING' },
+              jaugeSangFroid: { type: 'INTEGER' },
+              jaugeMatinal: { type: 'INTEGER' },
+              jaugeManutention: { type: 'INTEGER' },
+              boutonTexte: { type: 'STRING' },
+              sousTexteHumour: { type: 'STRING' },
+              tamponTexte: { type: 'STRING' },
+              documentTitre: { type: 'STRING' },
+              documentParagraphe1: { type: 'STRING' },
+              documentParagraphe2: { type: 'STRING' }
+            },
+            required: [
+              'categorie',
+              'verdictBadge',
+              'titre',
+              'analyse',
+              'jaugeSangFroid',
+              'jaugeMatinal',
+              'jaugeManutention',
+              'boutonTexte',
+              'sousTexteHumour',
+              'tamponTexte',
+              'documentTitre',
+              'documentParagraphe1',
+              'documentParagraphe2'
+            ]
+          }
+        }
+      };
+
+      const response = await fetchAvecBackoff(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error('Réponse IA vide');
+      }
+      return JSON.parse(rawText);
+    }
+
+    function clampScore(val) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return 0;
+      return Math.max(0, Math.min(100, Math.round(n)));
+    }
+
+    function afficherJauges(data) {
+      const gauges = [
+        { icon: '🚛', label: 'Sang-froid en ruelle étroite & col', value: clampScore(data.jaugeSangFroid) },
+        { icon: '☕', label: 'Tolérance au réveil matinal (03h45)', value: clampScore(data.jaugeMatinal) },
+        { icon: '📦', label: 'Ergonomie de manutention (rolls)', value: clampScore(data.jaugeManutention) }
+      ];
+
+      gaugesContainer.innerHTML = '';
+      telemetryPanel.classList.remove('hidden');
+
+      gauges.forEach((g) => {
+        const isHigh = g.value >= 75;
+        const isMid = g.value >= 40 && g.value < 75;
+        const barClass = isHigh ? 'gauge-high' : isMid ? 'gauge-mid' : 'gauge-low';
+        const textClass = isHigh ? 'text-emerald-400' : isMid ? 'text-amber-400' : 'text-red-400';
+
+        const item = document.createElement('div');
+        item.className = 'telemetry-card';
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-sm font-semibold text-slate-100">
+              <span class="text-base" aria-hidden="true">${g.icon}</span>
+              <span>${g.label}</span>
+            </div>
+            <span class="font-mono-code text-sm font-bold ${textClass}">${g.value}%</span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-fill ${barClass}" data-target="${g.value}"></div>
+          </div>
+        `;
+        gaugesContainer.appendChild(item);
+      });
+
+      requestAnimationFrame(() => {
+        gaugesContainer.querySelectorAll('.gauge-fill').forEach((bar) => {
+          bar.style.width = `${bar.dataset.target}%`;
+        });
+      });
+    }
+
+    function obtenirStyleVerdict(categorie) {
+      if (categorie === 'apte') {
+        return {
+          pillClass: 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+          stampClass: 'stamp ok'
+        };
+      }
+      if (categorie === 'groupe') {
+        return {
+          pillClass: 'border border-sky-500/40 bg-sky-500/15 text-sky-300',
+          stampClass: 'stamp ok'
+        };
+      }
+      if (categorie === 'animal') {
+        return {
+          pillClass: 'border border-amber-500/40 bg-amber-500/15 text-amber-300',
+          stampClass: 'stamp'
+        };
+      }
+      return {
+        pillClass: 'border border-red-500/40 bg-red-500/15 text-red-300',
+        stampClass: 'stamp'
+      };
+    }
+
+    function afficherResultatComplet(data) {
+      afficherJauges(data);
+
+      const styles = obtenirStyleVerdict(data.categorie);
+
+      resultBox.classList.remove('hidden');
+      verdictPill.className = `font-mono-code mb-2 inline-block rounded-md px-2.5 py-1 text-xs font-bold ${styles.pillClass}`;
+      verdictPill.textContent = data.verdictBadge;
+      resultTitle.textContent = data.titre;
+      resultText.textContent = data.analyse;
+
+      // Affiche UNIQUEMENT le bouton d'action correspondant à l'analyse de l'IA
+      actionDocZone.classList.remove('hidden');
+      docActionBtn.textContent = data.boutonTexte;
+      docCaption.textContent = data.sousTexteHumour;
+      docActionBtn.onclick = () => ouvrirDocument(data, styles.stampClass);
+    }
+
+    function ouvrirDocument(data, stampClass) {
+      docStamp.className = stampClass;
+      docStamp.textContent = data.tamponTexte;
+      docTitle.textContent = data.documentTitre;
+      docBody.innerHTML = '';
+
+      const p1 = document.createElement('p');
+      p1.textContent = data.documentParagraphe1;
+
+      const p2 = document.createElement('p');
+      p2.textContent = data.documentParagraphe2;
+
+      const sig = document.createElement('p');
+      sig.className = 'mt-4 border-t border-slate-300 pt-3 text-xs text-slate-500';
+      sig.textContent = `Document émis automatiquement le ${new Date().toLocaleDateString('fr-FR')} — Service Exploitation & Quai Frigorifique TPD.`;
+
+      docBody.appendChild(p1);
+      docBody.appendChild(p2);
+      docBody.appendChild(sig);
+
+      officialDoc.classList.remove('hidden');
+      officialDoc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function fermerDocument() {
+      officialDoc.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
