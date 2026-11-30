@@ -508,7 +508,7 @@
         await new Promise((r) => setTimeout(r, 700));
         const index = (file.size || 0) % FALLBACK_SCENARIOS.length;
         scannerFrame.classList.remove('scanning');
-        scannerMeta.textContent = 'MODE DÉMO • IA INDISPONIBLE';
+        scannerMeta.textContent = \MODE DÉMO • ${err.message || 'IA INDISPONIBLE'}`;`
         afficherResultatComplet(FALLBACK_SCENARIOS[index]);
       } finally {
         setBoutonsActifs(true);
