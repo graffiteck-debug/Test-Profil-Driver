@@ -504,11 +504,11 @@
         scannerMeta.textContent = 'ANALYSE TERMINÉE • DOSSIER GÉNÉRÉ';
         afficherResultatComplet(resultatIA);
       } catch (err) {
-        // Mode démo clairement signalé si le proxy ou Gemini est indisponible.
-        await new Promise((r) => setTimeout(r, 700));
+        // Bascule rapide en mode démo en affichant la cause réelle de l'erreur.
+        await new Promise((r) => setTimeout(r, 150));
         const index = (file.size || 0) % FALLBACK_SCENARIOS.length;
         scannerFrame.classList.remove('scanning');
-        scannerMeta.textContent = \MODE DÉMO • ${err.message || 'IA INDISPONIBLE'}`;`
+        scannerMeta.textContent = `MODE DÉMO • ${err.message || 'IA INDISPONIBLE'}`;
         afficherResultatComplet(FALLBACK_SCENARIOS[index]);
       } finally {
         setBoutonsActifs(true);
@@ -524,14 +524,14 @@
       });
     }
 
-    async function fetchAvecBackoff(url, options, tentatives = 4) {
-      let delai = 1000;
+    async function fetchAvecBackoff(url, options, tentatives = 2) {
+      let delai = 350;
       for (let i = 0; i < tentatives; i++) {
         const response = await fetch(url, options);
         if (response.ok) {
           return response;
         }
-        if (response.status === 429 || response.status >= 500) {
+        if (i < tentatives - 1 && (response.status === 429 || response.status >= 500)) {
           await new Promise((r) => setTimeout(r, delai));
           delai *= 2;
         } else {
