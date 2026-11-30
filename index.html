@@ -310,6 +310,10 @@
         </span>
         <h3 id="resultTitle" class="m-0 mb-2 text-base font-bold text-white sm:text-lg"></h3>
         <p id="resultText" class="m-0 text-sm text-slate-300"></p>
+        <div class="mt-4 border-t border-slate-700/70 pt-4">
+          <h4 class="mb-3 text-sm font-bold text-sky-300">Les 7 étapes de votre tournée</h4>
+          <ol id="deliverySteps" class="space-y-2 pl-5 text-sm text-slate-200"></ol>
+        </div>
 
         <div id="actionDocZone" class="mt-4 hidden border-t border-slate-700/70 pt-4">
           <button
@@ -373,6 +377,7 @@
     const verdictPill = document.getElementById('verdictPill');
     const resultTitle = document.getElementById('resultTitle');
     const resultText = document.getElementById('resultText');
+    const deliverySteps = document.getElementById('deliverySteps');
     const actionDocZone = document.getElementById('actionDocZone');
     const docActionBtn = document.getElementById('docActionBtn');
     const docCaption = document.getElementById('docCaption');
@@ -532,21 +537,20 @@
 
     async function analyserPhotoAvecGemini(base64Data, mimeType) {
       const systemPrompt = [
-        "Tu es l'evaluateur satirique mais credible de TestProfilDriver (transport frigorifique PL sous temperature dirigee, style STEF).",
-        "Reponds vite, de facon vivante et collee a l'image.",
-        "CONSIGNES :",
-        "- Cite au moins 2 elements visuels concrets de la photo dans \"analyse\" (expression, posture, tenue, decor, animal, nombre de personnes ou objet).",
-        "- \"analyse\" : 2 a 3 phrases completes et percutantes.",
-        "- \"documentParagraphe1\" et \"documentParagraphe2\" : 1 phrase chacun.",
-        "- Jauges (\"jaugeSangFroid\", \"jaugeMatinal\", \"jaugeManutention\" de 0 a 100) adaptees a l'image (toutes a 0 pour \"objet\").",
-        "- Mentionne les departements 04 et 05 et des secteurs/villes (Gap, Sisteron, Briancon, Manosque, Digne, Embrun, stations de ski, cols) ainsi que le jargon frigo (hayon, rolls, -25C/+4C, depart 5h00, transpalette).",
-        "CATEGORIES (1 seule) :",
-        "- \"apte\" : 1 personne operationnelle/motivee -> bouton \"Imprimer contrat de travail\".",
-        "- \"fatigue\" : 1 personne fatiguee/cernee/endormie -> bouton \"Imprimer ordonnance\".",
-        "- \"touriste\" : 1 personne au look decale ou trop detendue -> bouton \"Imprimer dossier RQTH\".",
-        "- \"animal\" : 1 ou plusieurs animaux -> adapte a l'animal, bouton ex. \"Imprimer derogation veterinaire de quai\".",
-        "- \"groupe\" : plusieurs personnes -> adapte au groupe, bouton ex. \"Imprimer ordre de mission double equipage\".",
-        "- \"objet\" : ni humain ni animal -> humour \"ni idiot ni aveugle, pas le temps avec des millions de candidatures, petit rigolo\", nomme l'objet, jauges a 0, bouton \"Imprimer avis d expulsion du quai\"."
+        "Tu es le directeur fictif du recrutement TPD, cabinet de recrutement PL frigorifique au sérieux totalement excessif.",
+        "Ta spécialité : rédiger un rapport de candidature hilarant, mordant mais bon enfant, directement inspiré de cette image.",
+        "Le ton reste celui d’un document administratif officiel : vocabulaire RH, jargon de quai, conclusions absurdes et formules pompeuses.",
+        "PERSONNALISATION : cite au moins 3 détails réellement visibles dans la photo. N’invente aucun vêtement, accessoire, décor, expression, animal ou objet absent.",
+        "Si la photo contient une personne, invente une caricature de candidat et un verdict fictif, bon enfant. Aucune insulte discriminatoire ni déduction sur la santé, l’origine ou une caractéristique sensible.",
+        "Pour un animal : candidat exceptionnel avec spécialité improbable. Pour un objet : nomme-le et rédige un avis d’expulsion ou une affectation absurde. Pour plusieurs personnes : imagine un équipage improbable.",
+        "ANALYSE : 3 à 5 phrases vivantes, drôles et spécifiques à l’image. Évite les textes passe-partout et varie les tournures.",
+        "CERTIFICAT : documentTitre, documentParagraphe1 et documentParagraphe2 forment un faux document administratif avec jargon du quai, hayon, rolls, transpalette, froid et départs matinaux.",
+        "JAUGES : nombres de 0 à 100, volontairement fantaisistes et cohérents avec le scénario comique.",
+        "Génère exactement 7 étapes de livraison dans etapesLivraison. Courtes, imagées, différentes et personnalisées à la photo. Inclure départ dépôt, péripétie de tournée et conclusion absurde.",
+        "Varie les lieux : Gap, Sisteron, Briançon, Manosque, Digne, Embrun, cols ou stations des Alpes. Ne cite pas systématiquement toutes les villes.",
+        "CATEGORIES : apte, fatigue, touriste, animal, groupe, objet. Elles servent uniquement au gag et déterminent le style du bouton et du certificat.",
+        "Pour apte : contrat improbable. Pour fatigue : ordonnance de café. Pour touriste : dossier RQTH détourné en Reconnaissance de Qualité de Touriste Heavy. Pour animal : dérogation vétérinaire de quai. Pour groupe : ordre de mission double équipage. Pour objet : avis d’expulsion du quai.",
+        "Ne répète pas la même blague dans le titre, l’analyse et le certificat. Réponds uniquement au format JSON demandé."
       ].join("\n");
 
       const requestBody = {
@@ -589,7 +593,8 @@
               tamponTexte: { type: "STRING" },
               documentTitre: { type: "STRING" },
               documentParagraphe1: { type: "STRING" },
-              documentParagraphe2: { type: "STRING" }
+              documentParagraphe2: { type: "STRING" },
+              etapesLivraison: { type: "ARRAY", items: { type: "STRING" } }
             },
             required: [
               "categorie",
@@ -604,7 +609,8 @@
               "tamponTexte",
               "documentTitre",
               "documentParagraphe1",
-              "documentParagraphe2"
+              "documentParagraphe2",
+              "etapesLivraison"
             ]
           }
         }
@@ -733,6 +739,13 @@
       verdictPill.textContent = data.verdictBadge;
       resultTitle.textContent = data.titre;
       resultText.textContent = data.analyse;
+      deliverySteps.innerHTML = '';
+      const etapes = Array.isArray(data.etapesLivraison) ? data.etapesLivraison.slice(0, 7) : [];
+      for (let i = 0; i < 7; i++) {
+        const li = document.createElement('li');
+        li.textContent = etapes[i] || ('Étape ' + (i + 1) + ' : détour administratif totalement injustifié au quai.');
+        deliverySteps.appendChild(li);
+      }
 
       actionDocZone.classList.remove('hidden');
       docActionBtn.textContent = data.boutonTexte;
@@ -758,6 +771,19 @@
 
       docBody.appendChild(p1);
       docBody.appendChild(p2);
+
+      const titreEtapes = document.createElement('h4');
+      titreEtapes.className = 'mt-4 font-bold';
+      titreEtapes.textContent = 'Les 7 étapes de la tournée';
+      docBody.appendChild(titreEtapes);
+      const listeEtapes = document.createElement('ol');
+      listeEtapes.className = 'list-decimal space-y-1 pl-5';
+      (Array.isArray(data.etapesLivraison) ? data.etapesLivraison.slice(0, 7) : []).forEach((etape) => {
+        const li = document.createElement('li');
+        li.textContent = etape;
+        listeEtapes.appendChild(li);
+      });
+      docBody.appendChild(listeEtapes);
       docBody.appendChild(sig);
 
       officialDoc.classList.remove('hidden');
