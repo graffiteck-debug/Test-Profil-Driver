@@ -542,93 +542,117 @@
     }
 
     async function analyserPhotoAvecGemini(base64Data, mimeType) {
-      const systemPrompt = `
+  const systemPrompt = `
 Tu es l'évaluateur satirique mais crédible de TestProfilDriver (division transport frigorifique PL sous température dirigée, style institutionnel STEF).
-Analyse précisément l'image fournie et classe-la dans UNE SEULE de ces 6 catégories :
+Tu dois produire une analyse détaillée, vivante et nettement liée à l'image fournie.
+
+RÈGLE D'OBSERVATION VISUELLE OBLIGATOIRE :
+- Repère au moins 2 ou 3 éléments visuels concrets présents sur la photo (expression du visage, posture, regard, tenue, accessoires, arrière-plan, luminosité, type/attitude d'animal, nombre de personnes ou objet précis) et intègre-les explicitement dans "analyse" pour prouver que la photo a bien été examinée.
+- Écris un champ "analyse" d'environ 3 à 5 phrases complètes et percutantes (pas de réponse expédiée en une phrase).
+- Fais varier les jauges ("jaugeSangFroid", "jaugeMatinal", "jaugeManutention" entre 0 et 100) selon ce que montre l'image, sauf pour la catégorie "objet" où elles valent 0.
+
+CLASSE L'IMAGE DANS UNE SEULE DE CES 6 CATÉGORIES :
 1. "apte" : une seule personne (portrait ou plan en pied) qui a l'air opérationnelle, réveillée ou motivée pour conduire un poids lourd frigorifique -> bouton "📄 Imprimer contrat de travail" et phrase humoristique invitant à le retourner signé.
 2. "fatigue" : une seule personne qui a l'air fatiguée, cernée, endormie ou au bout du rouleau -> bouton "🩺 Imprimer ordonnance" avec ordonnance médicale humoristique de quai (caféine, sieste en cabine, etc.).
 3. "touriste" : une seule personne au look décalé, pas prête pour la manœuvre ou trop détendue pour le quai -> bouton "♿ Imprimer dossier RQTH" (Reconnaissance de Qualité de Touriste Heavy) avec aménagements humoristiques.
-4. "animal" : photo contenant un ou plusieurs animaux -> adapte toute l'analyse, les jauges et le document imprimable (ex: "🩺 Imprimer dérogation vétérinaire de quai") spécifiquement à l'espèce et à l'attitude de l'animal sur la photo.
-5. "groupe" : photo de plusieurs personnes -> adapte toute l'analyse (qui tient le volant, qui regarde sans aider, double équipage) et le document imprimable (ex: "📄 Imprimer ordre de mission double équipage").
-6. "objet" : tout autre objet, véhicule seul, paysage, nourriture, chaussure, écran, etc. (aucun humain ni animal candidat) -> réponds toujours de manière humoristique en faisant remarquer que tu n'es ni idiot ni aveugle, que tu n'as pas de temps à perdre avec un petit rigolo car tu as des millions de candidatures à traiter ; mets les jauges à 0 et propose le bouton "🚫 Imprimer avis d’expulsion du quai".
+4. "animal" : photo contenant un ou plusieurs animaux -> adapte toute l'analyse, les jauges et le document imprimable (ex: "🩺 Imprimer dérogation vétérinaire de quai") spécifiquement à l'espèce, au comportement et à l'attitude de l'animal sur la photo.
+5. "groupe" : photo de plusieurs personnes -> adapte toute l'analyse (qui tient le volant, qui regarde sans aider, double équipage) et le document imprimable (ex: "📄 Imprimer ordre de mission double équipage") au nombre de personnes et à leur attitude visible.
+6. "objet" : tout autre objet, véhicule seul, paysage, nourriture, chaussure, écran, etc. (aucun humain ni animal candidat) -> réponds de manière humoristique en faisant remarquer que tu n'es ni idiot ni aveugle, que tu n'as pas de temps à perdre avec un petit rigolo car tu as des millions de candidatures à traiter, en nommant ce qu'on voit sur l'image ; mets les jauges à 0 et propose le bouton "🚫 Imprimer avis d’expulsion du quai".
 
 RÈGLE GÉOGRAPHIQUE STRICTE :
 - Mentionne les départements 04 et 05 ainsi que leurs villes et secteurs (Gap, Sisteron, Briançon, Manosque, Digne, Embrun, stations de ski, cols) dans "analyse", "documentParagraphe1" et "documentParagraphe2" pour situer les tournées.
-- Sois drôle, percutant, bienveillant et crédible dans le jargon du transport frigorifique (hayon, rolls, chambre froide -25°C/+4°C, départ 5h00, transpalette).
-      `.trim();
+- Utilise le jargon du transport frigorifique (hayon, rolls, chambre froide -25°C/+4°C, départ 5h00, transpalette) avec humour et bienveillance.
+  `.trim();
 
-      const payload = {
-        systemInstruction: {
-          parts: [{ text: systemPrompt }]
-        },
-        contents: [
+  const requestBody = {
+    systemInstruction: {
+      parts: [{ text: systemPrompt }]
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [
           {
-            role: 'user',
-            parts: [
-              { text: 'Analyse cette photo pour une candidature au poste de Chauffeur PL distribution de produits sous température dirigée.' },
-              {
-                inlineData: {
-                  mimeType: mimeType,
-                  data: base64Data
-                }
-              }
-            ]
+            text: "Analyse cette image pour TestProfilDriver en respectant strictement la règle d'observation visuelle, la longueur de l'analyse, le jargon frigo et les secteurs 04/05."
+          },
+          {
+            inlineData: {
+              mimeType,
+              data: base64Data
+            }
           }
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              categorie: {
-                type: 'STRING',
-                enum: ['apte', 'fatigue', 'touriste', 'animal', 'groupe', 'objet']
-              },
-              verdictBadge: { type: 'STRING' },
-              titre: { type: 'STRING' },
-              analyse: { type: 'STRING' },
-              jaugeSangFroid: { type: 'INTEGER' },
-              jaugeMatinal: { type: 'INTEGER' },
-              jaugeManutention: { type: 'INTEGER' },
-              boutonTexte: { type: 'STRING' },
-              sousTexteHumour: { type: 'STRING' },
-              tamponTexte: { type: 'STRING' },
-              documentTitre: { type: 'STRING' },
-              documentParagraphe1: { type: 'STRING' },
-              documentParagraphe2: { type: 'STRING' }
-            },
-            required: [
-              'categorie',
-              'verdictBadge',
-              'titre',
-              'analyse',
-              'jaugeSangFroid',
-              'jaugeMatinal',
-              'jaugeManutention',
-              'boutonTexte',
-              'sousTexteHumour',
-              'tamponTexte',
-              'documentTitre',
-              'documentParagraphe1',
-              'documentParagraphe2'
-            ]
-          }
-        }
-      };
-
-      const response = await fetchAvecBackoff(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      const result = await response.json();
-      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) {
-        throw new Error('Réponse IA vide');
+        ]
       }
-      return JSON.parse(rawText);
+    ],
+    generationConfig: {
+      temperature: 0.85,
+      maxOutputTokens: 1400,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          categorie: {
+            type: "STRING",
+            enum: ["apte", "fatigue", "touriste", "animal", "groupe", "objet"]
+          },
+          verdictBadge: { type: "STRING" },
+          titre: { type: "STRING" },
+          analyse: { type: "STRING" },
+          jaugeSangFroid: { type: "INTEGER" },
+          jaugeMatinal: { type: "INTEGER" },
+          jaugeManutention: { type: "INTEGER" },
+          boutonTexte: { type: "STRING" },
+          sousTexteHumour: { type: "STRING" },
+          tamponTexte: { type: "STRING" },
+          documentTitre: { type: "STRING" },
+          documentParagraphe1: { type: "STRING" },
+          documentParagraphe2: { type: "STRING" }
+        },
+        required: [
+          "categorie",
+          "verdictBadge",
+          "titre",
+          "analyse",
+          "jaugeSangFroid",
+          "jaugeMatinal",
+          "jaugeManutention",
+          "boutonTexte",
+          "sousTexteHumour",
+          "tamponTexte",
+          "documentTitre",
+          "documentParagraphe1",
+          "documentParagraphe2"
+        ]
+      }
     }
+  };
+
+  let response;
+  let delai = 800;
+  for (let tentative = 0; tentative < 3; tentative++) {
+    response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestBody)
+    });
+    if (response.ok) break;
+    if (tentative < 2 && (response.status === 429 || response.status >= 500)) {
+      await new Promise((r) => setTimeout(r, delai));
+      delai *= 2;
+      continue;
+    }
+    throw new Error(`Erreur proxy (${response.status})`);
+  }
+
+  const data = await response.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawText) {
+    throw new Error("Réponse Gemini vide.");
+  }
+
+  const cleanedText = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+  return JSON.parse(cleanedText);
+}
 
     function clampScore(val) {
       const n = Number(val);
