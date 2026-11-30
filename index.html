@@ -394,9 +394,9 @@
     const docStamp = document.getElementById('docStamp');
     const docBody = document.getElementById('docBody');
 
-    // Clé API laissée vide : renseignée automatiquement par l'environnement d'exécution si disponible
-    const apiKey = "";
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    // URL du proxy Cloudflare Worker. Remplace cette adresse après le déploiement du Worker.
+    // La clé Gemini reste exclusivement côté serveur (secret GEMINI_API_KEY).
+    const apiUrl = "https://REMPLACE-MOI.workers.dev/analyser";
 
     // Scénarios de secours réalistes si l'appel API n'est pas joignable en local/aperçu
     const FALLBACK_SCENARIOS = [
@@ -504,11 +504,11 @@
         scannerMeta.textContent = 'ANALYSE TERMINÉE • DOSSIER GÉNÉRÉ';
         afficherResultatComplet(resultatIA);
       } catch (err) {
-        // Simulation déterministe basée sur le fichier en cas d'absence de réseau/clé API
-        await new Promise((r) => setTimeout(r, 1400));
+        // Mode démo clairement signalé si le proxy ou Gemini est indisponible.
+        await new Promise((r) => setTimeout(r, 700));
         const index = (file.size || 0) % FALLBACK_SCENARIOS.length;
         scannerFrame.classList.remove('scanning');
-        scannerMeta.textContent = 'ANALYSE TERMINÉE • DOSSIER GÉNÉRÉ';
+        scannerMeta.textContent = 'MODE DÉMO • IA INDISPONIBLE';
         afficherResultatComplet(FALLBACK_SCENARIOS[index]);
       } finally {
         setBoutonsActifs(true);
