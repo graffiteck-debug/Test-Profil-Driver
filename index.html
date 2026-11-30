@@ -4,10 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TestProfilDriver — Application de gestion de Candidatures</title>
+  <meta name="description" content="Outil d'aide au recrutement des chauffeurs PL : téléchargez la photo du candidat et obtenez une première analyse d'aptitude au poste, en toute objectivité." />
+  <meta name="theme-color" content="#060a13" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070e1b'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='24' font-weight='800' fill='%2338bdf8' text-anchor='middle'%3ETPD%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="dns-prefetch" href="https://test-profil-driver.graffiteck.workers.dev" />
+  <link rel="preconnect" href="https://test-profil-driver.graffiteck.workers.dev" crossorigin />
+  <!-- Poids de police réduits aux seuls utilisés : Inter 400/600/700/800, JetBrains Mono 700/800 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-canvas: #060a13;
@@ -39,6 +45,10 @@
 
     .font-mono-code {
       font-family: 'JetBrains Mono', monospace;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
     }
 
     .app-header {
@@ -262,7 +272,7 @@
           <div id="scannerPlaceholder" class="px-4 text-xs text-slate-400 sm:text-sm">
             Portrait ou plan en pied en attente d'analyse optique.
           </div>
-          <img id="previewImg" alt="Apercu du candidat" class="hidden h-full w-full object-cover" />
+          <img id="previewImg" alt="Apercu du candidat" class="hidden h-full w-full object-cover" loading="lazy" decoding="async" />
           <div class="scanner-reticle"></div>
           <div class="scan-beam"></div>
         </div>
@@ -363,6 +373,8 @@
   </footer>
 
   <script>
+    'use strict';
+
     const galleryInput = document.getElementById('galleryInput');
     const cameraInput = document.getElementById('cameraInput');
     const pickGalleryBtn = document.getElementById('pickGalleryBtn');
@@ -386,7 +398,20 @@
     const docStamp = document.getElementById('docStamp');
     const docBody = document.getElementById('docBody');
 
-    const apiUrl = "https://test-profil-driver.graffiteck.workers.dev/analyser";
+    const API_URL = 'https://test-profil-driver.graffiteck.workers.dev/analyser';
+    const REQUEST_TIMEOUT_MS = 12000;
+    const IMAGE_MAX_LARGEUR = 800;
+    const IMAGE_QUALITE_JPEG = 0.75;
+    const NB_ETAPES = 7;
+
+    let previewObjectUrl = null;
+
+    function libererApercu() {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+    }
 
     const FALLBACK_SCENARIOS = [
       {
@@ -460,11 +485,7 @@
     function setBoutonsActifs(actif) {
       [pickGalleryBtn, openCameraBtn].forEach((btn) => {
         btn.disabled = !actif;
-        if (!actif) {
-          btn.classList.add('opacity-60', 'cursor-not-allowed');
-        } else {
-          btn.classList.remove('opacity-60', 'cursor-not-allowed');
-        }
+        btn.classList.toggle('opacity-60', !actif);
       });
     }
 
@@ -477,7 +498,11 @@
       });
     }
 
-    function optimiserImageDataUrl(dataUrl, maxLargeur = 800, qualite = 0.75) {
+    /**
+     * Compresse l'image source (object URL ou data URL) en JPEG redimensionne.
+     * Renvoie { dataUrl, mimeType } pour l'envoi a l'API.
+     */
+    function optimiserImageDataUrl(sourceUrl, maxLargeur = IMAGE_MAX_LARGEUR, qualite = IMAGE_QUALITE_JPEG) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -489,15 +514,14 @@
           canvas.height = hauteur;
           const ctx = canvas.getContext('2d');
           if (!ctx) {
-            resolve({ dataUrl, mimeType: 'image/jpeg' });
+            resolve({ dataUrl: null, mimeType: 'image/jpeg' });
             return;
           }
           ctx.drawImage(img, 0, 0, largeur, hauteur);
-          const compresse = canvas.toDataURL('image/jpeg', qualite);
-          resolve({ dataUrl: compresse, mimeType: 'image/jpeg' });
+          resolve({ dataUrl: canvas.toDataURL('image/jpeg', qualite), mimeType: 'image/jpeg' });
         };
-        img.onerror = () => resolve({ dataUrl, mimeType: 'image/jpeg' });
-        img.src = dataUrl;
+        img.onerror = () => resolve({ dataUrl: null, mimeType: 'image/jpeg' });
+        img.src = sourceUrl;
       });
     }
 
@@ -510,15 +534,28 @@
       setBoutonsActifs(false);
 
       try {
-        const rawDataUrl = await lireFichierBase64(file);
-        previewImg.src = rawDataUrl;
+        // Apercu via object URL : plus leger en memoire qu'une data URL.
+        libererApercu();
+        previewObjectUrl = URL.createObjectURL(file);
+        previewImg.src = previewObjectUrl;
         previewImg.classList.remove('hidden');
         scannerPlaceholder.classList.add('hidden');
         scannerFrame.classList.add('scanning');
         scannerMeta.textContent = 'ANALYSE OPTIQUE & RECONNAISSANCE EN COURS...';
 
-        const { dataUrl, mimeType } = await optimiserImageDataUrl(rawDataUrl);
-        const base64Data = dataUrl.split(',')[1];
+        const optimisee = await optimiserImageDataUrl(previewObjectUrl);
+        let base64Data;
+        let mimeType = 'image/jpeg';
+
+        if (optimisee.dataUrl) {
+          base64Data = optimisee.dataUrl.split(',')[1];
+        } else {
+          // Repli : envoi du fichier original en base64.
+          const rawDataUrl = await lireFichierBase64(file);
+          const [meta, data] = rawDataUrl.split(',');
+          mimeType = /^data:([^;]+)/.exec(meta)?.[1] || 'image/jpeg';
+          base64Data = data;
+        }
 
         const resultatIA = await analyserPhotoAvecGemini(base64Data, mimeType);
 
@@ -617,10 +654,10 @@
       };
 
       const controller = new AbortController();
-      const timerId = setTimeout(() => controller.abort(), 8000);
+      const timerId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       try {
-        const response = await fetch(apiUrl, {
+        const response = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(requestBody),
@@ -650,7 +687,7 @@
         }
       } catch (err) {
         if (err.name === "AbortError") {
-          throw new Error("IA trop lente (> 8s)");
+          throw new Error(`IA trop lente (> ${REQUEST_TIMEOUT_MS / 1000}s)`);
         }
         throw err;
       } finally {
@@ -671,8 +708,7 @@
         { icon: 'ROLL', label: 'Ergonomie de manutention (rolls)', value: clampScore(data.jaugeManutention) }
       ];
 
-      gaugesContainer.innerHTML = '';
-      telemetryPanel.classList.remove('hidden');
+      const fragment = document.createDocumentFragment();
 
       gauges.forEach((g) => {
         const isHigh = g.value >= 75;
@@ -694,8 +730,12 @@
             <div class="gauge-fill ${barClass}" data-target="${g.value}"></div>
           </div>
         `;
-        gaugesContainer.appendChild(item);
+        fragment.appendChild(item);
       });
+
+      gaugesContainer.innerHTML = '';
+      gaugesContainer.appendChild(fragment);
+      telemetryPanel.classList.remove('hidden');
 
       requestAnimationFrame(() => {
         gaugesContainer.querySelectorAll('.gauge-fill').forEach((bar) => {
@@ -704,29 +744,15 @@
       });
     }
 
+    const STYLE_VERDICTS = {
+      apte: { pillClass: 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300', stampClass: 'stamp ok' },
+      groupe: { pillClass: 'border border-sky-500/40 bg-sky-500/15 text-sky-300', stampClass: 'stamp ok' },
+      animal: { pillClass: 'border border-amber-500/40 bg-amber-500/15 text-amber-300', stampClass: 'stamp' },
+      defaut: { pillClass: 'border border-red-500/40 bg-red-500/15 text-red-300', stampClass: 'stamp' }
+    };
+
     function obtenirStyleVerdict(categorie) {
-      if (categorie === 'apte') {
-        return {
-          pillClass: 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
-          stampClass: 'stamp ok'
-        };
-      }
-      if (categorie === 'groupe') {
-        return {
-          pillClass: 'border border-sky-500/40 bg-sky-500/15 text-sky-300',
-          stampClass: 'stamp ok'
-        };
-      }
-      if (categorie === 'animal') {
-        return {
-          pillClass: 'border border-amber-500/40 bg-amber-500/15 text-amber-300',
-          stampClass: 'stamp'
-        };
-      }
-      return {
-        pillClass: 'border border-red-500/40 bg-red-500/15 text-red-300',
-        stampClass: 'stamp'
-      };
+      return STYLE_VERDICTS[categorie] || STYLE_VERDICTS.defaut;
     }
 
     function afficherResultatComplet(data) {
@@ -740,8 +766,8 @@
       resultTitle.textContent = data.titre;
       resultText.textContent = data.analyse;
       deliverySteps.innerHTML = '';
-      const etapes = Array.isArray(data.etapesLivraison) ? data.etapesLivraison.slice(0, 7) : [];
-      for (let i = 0; i < 7; i++) {
+      const etapes = Array.isArray(data.etapesLivraison) ? data.etapesLivraison.slice(0, NB_ETAPES) : [];
+      for (let i = 0; i < NB_ETAPES; i++) {
         const li = document.createElement('li');
         li.textContent = etapes[i] || ('Étape ' + (i + 1) + ' : détour administratif totalement injustifié au quai.');
         deliverySteps.appendChild(li);
@@ -769,20 +795,21 @@
       sig.className = 'mt-4 border-t border-slate-300 pt-3 text-xs text-slate-500';
       sig.textContent = `Document emis automatiquement le ${new Date().toLocaleDateString('fr-FR')} — Service Exploitation & Quai Frigorifique TPD.`;
 
-      docBody.appendChild(p1);
-      docBody.appendChild(p2);
-
       const titreEtapes = document.createElement('h4');
       titreEtapes.className = 'mt-4 font-bold';
       titreEtapes.textContent = 'Les 7 étapes de la tournée';
-      docBody.appendChild(titreEtapes);
+
       const listeEtapes = document.createElement('ol');
       listeEtapes.className = 'list-decimal space-y-1 pl-5';
-      (Array.isArray(data.etapesLivraison) ? data.etapesLivraison.slice(0, 7) : []).forEach((etape) => {
+      (Array.isArray(data.etapesLivraison) ? data.etapesLivraison.slice(0, NB_ETAPES) : []).forEach((etape) => {
         const li = document.createElement('li');
         li.textContent = etape;
         listeEtapes.appendChild(li);
       });
+
+      docBody.appendChild(p1);
+      docBody.appendChild(p2);
+      docBody.appendChild(titreEtapes);
       docBody.appendChild(listeEtapes);
       docBody.appendChild(sig);
 
