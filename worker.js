@@ -1,11 +1,11 @@
 /**
  * TPD — Proxy sécurisé Gemini pour Cloudflare Workers
  * Secret requis : GEMINI_API_KEY
- * Variable facultative : ALLOWED_ORIGIN
+ * Variable facultative : ALLOWED_ORIGIN (liste séparée par des virgules)
  */
 const DEFAULT_ALLOWED_ORIGINS = [
-  "[https://graffiteck-debug.github.io](https://graffiteck-debug.github.io)",
-  "[https://test-profil-driver.graffiteck.workers.dev](https://test-profil-driver.graffiteck.workers.dev)"
+  "https://graffiteck-debug.github.io",
+  "https://test-profil-driver.graffiteck.workers.dev"
 ];
 
 export default {
@@ -72,7 +72,7 @@ export default {
       });
     }
 
-    const endpoint = "[https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent](https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent)";
+    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
     try {
       const geminiResponse = await fetch(endpoint + "?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
         method: "POST",
