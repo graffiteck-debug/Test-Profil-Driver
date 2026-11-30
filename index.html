@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>TPD — Test Profil Chauffeur</title>
+<style>
+:root{--ink:#172033;--muted:#64748b;--blue:#2457d6;--line:#e5eaf2;--soft:#f5f8ff;--green:#087a53;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:920px;margin:auto;padding:18px 22px}.brand{display:flex;align-items:center;gap:13px}.logo{background:var(--blue);color:white;font-weight:950;padding:12px 14px;border-radius:14px;box-shadow:0 5px 14px #2457d633}.brand h1{font-size:clamp(18px,3vw,23px);margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+main{max-width:820px;margin:0 auto;padding:35px 22px 60px}.intro{text-align:center;margin-bottom:26px}.intro h2{font-size:clamp(25px,5vw,34px);line-height:1.12;margin:0 0 10px}.intro p{color:var(--muted);max-width:660px;margin:auto}
+.notice{background:#fff8e8;border:1px solid #f2d69a;border-radius:14px;padding:13px 15px;color:#694b12;font-size:13px;margin:20px 0}
+.panel{border:2px dashed #cbd5e1;border-radius:20px;padding:22px;text-align:center;background:#fcfdff}.dropicon{width:58px;height:58px;margin:0 auto 10px;border-radius:18px;background:#edf3ff;color:var(--blue);display:grid;place-items:center;font-size:27px}
+input[type=file]{display:block;width:100%;max-width:440px;margin:16px auto;color:var(--muted);font-size:13px}button{border:0;border-radius:12px;padding:12px 17px;font-weight:750;cursor:pointer;font-size:14px;transition:.15s}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--blue);color:white;box-shadow:0 5px 14px #2457d633}.secondary{background:#edf1f7;color:#253047}.success{background:#087a53;color:#fff}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:13px}
+.preview{display:none;margin:12px auto 18px;max-width:100%;max-height:310px;border-radius:15px;object-fit:contain;border:1px solid var(--line);box-shadow:0 8px 24px #17203312}
+#cameraArea{display:none;margin-top:18px}video{width:100%;max-width:460px;max-height:320px;background:#111;border-radius:14px}
+.center{text-align:center;margin:25px 0}.loading{display:none;text-align:center;padding:32px;color:var(--muted)}.spinner{width:36px;height:36px;border:4px solid #dbe5ff;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+#results{display:none;margin-top:30px}.subject{display:flex;gap:14px;align-items:center;background:var(--soft);border:1px solid #dbe5ff;padding:17px;border-radius:17px}.robot{font-size:28px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);font-weight:850}.subject h3{margin:2px 0;font-size:19px}.subject p{margin:0;color:var(--muted);font-size:13px}
+h3.section{font-size:21px;margin:27px 0 13px}.step{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:15px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff}.num{background:#eaf0ff;color:var(--blue);font-weight:900;border-radius:10px;display:grid;place-items:center;height:38px}.step h4{margin:0 0 3px;font-size:15px}.step p{margin:0;color:#536176;font-size:13px}
+.certificate{position:relative;overflow:hidden;border:2px solid #26344f;border-radius:18px;padding:23px;margin-top:27px}.watermark{position:absolute;right:10px;top:12px;font-size:60px;font-weight:1000;opacity:.055;pointer-events:none}.certtop{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}.certtop h3{margin:3px 0 0;font-size:20px}.badge{font-size:12px;font-weight:950;padding:8px 12px;border-radius:999px;background:#e6f7ef;color:var(--green);text-align:center}.badge.no{background:#fff0ed;color:var(--red)}#certComment{font-size:14px;color:#3f4b60;margin:16px 0}.fine{font-size:11px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:15px}
+footer{text-align:center;border-top:1px solid var(--line);padding:20px;color:var(--muted);font-size:11px}
+.settings{margin-top:18px;text-align:left;background:#f8fafc;border:1px solid var(--line);padding:13px;border-radius:12px}.settings summary{font-size:12px;font-weight:800;cursor:pointer}.settings label{display:block;font-size:12px;color:var(--muted);margin-top:10px}.settings input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 0}
+@media print{header,.intro,.notice,.panel,.center,footer,.no-print{display:none!important}main{padding:0;max-width:none}#results{display:block!important}.step,.subject,.certificate{break-inside:avoid;box-shadow:none}.certificate{margin-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><div class="logo">🚚 TPD</div><div><h1>TPD — Test Profil Chauffeur</h1><p>Concept Inspired • Bureau de Recrutement</p></div></div></div></header>
+<main>
+<section class="intro">
+<h2>Le scanner RH qui n'a jamais passé le permis.</h2>
+<p>Une photo entre, une tournée improbable sort. Notre comité d'experts — composé de deux trombones et d'un café froid — rend son verdict.</p>
+</section>
+<div class="notice"><strong>⚠️ Application 100 % parodique.</strong> Ce certificat ne mesure ni les compétences, ni la personnalité, ni l'aptitude professionnelle d'une personne. Une photo ne permet pas de déterminer si quelqu'un sait conduire. Aucun résultat ne doit servir à recruter, écarter ou évaluer un candidat réel.</div>
+
+<section class="panel">
+<div class="dropicon">📸</div><h3>Soumettre une pièce au grand tribunal du hayon</h3>
+<p style="color:var(--muted);font-size:13px">Portrait, camion, chat, plante verte ou photo de votre dernier sandwich : le jury ne promet rien, sauf du panache.</p>
+<input id="photoInput" type="file" accept="image/*">
+<img id="preview" class="preview" alt="Aperçu de l'image sélectionnée">
+<div class="actions">
+<button id="cameraBtn" class="secondary" type="button">🎥 Ouvrir la caméra</button>
+<button id="stopCameraBtn" class="secondary" type="button" style="display:none">Fermer la caméra</button>
+</div>
+<div id="cameraArea"><video id="video" autoplay playsinline></video><div class="actions"><button id="snapBtn" class="success" type="button">📷 Capturer la preuve</button></div></div>
+<details class="settings">
+<summary>⚙️ Connexion IA (facultatif)</summary>
+<label for="endpoint">URL de votre propre passerelle IA sécurisée</label>
+<input id="endpoint" type="url" placeholder="https://votre-serveur.example/api/analyze">
+<p style="font-size:11px;color:var(--muted)">Le fichier fonctionne sans serveur grâce à une analyse locale illustrative. Pour une véritable analyse multimodale IA, configurez un endpoint serveur qui reçoit { imageDataUrl } et renvoie un JSON avec subjectTitle, subjectDesc, steps (7 éléments), verdict et certComment. Ne placez jamais une clé API secrète dans ce fichier HTML.</p>
+</details>
+</section>
+<div class="center"><button id="analyzeBtn" class="primary" disabled>✨ Convoquer le comité des tournées</button></div>
+<div id="loading" class="loading"><div class="spinner"></div><strong>Le comité consulte la photo, le calendrier lunaire et le manuel des palettes…</strong><div style="font-size:12px;margin-top:5px">Merci de ne pas nourrir les experts pendant la délibération.</div></div>
+
+<section id="results">
+<div class="subject"><div class="robot">🤖</div><div><div class="eyebrow">Identification fantaisiste du dossier</div><h3 id="subjectTitle"></h3><p id="subjectDesc"></p></div></div>
+<h3 class="section">🗺️ Les 7 étapes de la tournée légendaire</h3>
+<div id="steps"></div>
+<div class="certificate">
+<div class="watermark">TPD</div>
+<div class="certtop"><div><div class="eyebrow">Bureau de Recrutement — département du grand n'importe quoi</div><h3>Certificat officiel de fantaisie PL</h3></div><div id="verdict" class="badge">APTE AU CHAOS</div></div>
+<p id="certComment"></p>
+<div class="fine">Document humoristique généré à partir d'une image. Ce document n'est ni un certificat médical, ni une évaluation professionnelle, ni une décision de recrutement. Le verdict concerne uniquement le scénario fictif inventé pour cette image.</div>
+<div class="actions no-print"><button class="secondary" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button><button class="primary" id="newTest">↻ Nouveau scan</button></div>
+</div>
+</section>
+</main>
+<footer>TPD — Test Profil Chauffeur · Concept Inspired · Le sérieux est resté au dépôt.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let imageData=null, stream=null, imageInfo=null;
+const fileInput=$('photoInput'), preview=$('preview'), analyzeBtn=$('analyzeBtn');
+fileInput.addEventListener('change', async e=>{
+ const file=e.target.files?.[0]; if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Le comité accepte les images, pas les factures de gasoil.');return;}
+ if(file.size>15*1024*1024){alert('Image trop volumineuse (15 Mo maximum).');return;}
+ const reader=new FileReader();
+ reader.onload=()=>setImage(reader.result);
+ reader.readAsDataURL(file);
+});
+function setImage(data){imageData=data;preview.src=data;preview.style.display='block';analyzeBtn.disabled=false;$('results').style.display='none';}
+$('cameraBtn').onclick=async()=>{
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('video').srcObject=stream;$('cameraArea').style.display='block';$('stopCameraBtn').style.display='inline-block';$('cameraBtn').style.display='none';}
+ catch(e){alert("Caméra inaccessible. Vérifiez l'autorisation du navigateur et utilisez HTTPS ou localhost.");}
+};
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$('video').srcObject=null;$('cameraArea').style.display='none';$('stopCameraBtn').style.display='none';$('cameraBtn').style.display='inline-block';}
+$('stopCameraBtn').onclick=stopCamera;
+$('snapBtn').onclick=()=>{const v=$('video');if(!v.videoWidth){alert('La caméra démarre encore. Patience, même le camion doit préchauffer.');return;}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);setImage(c.toDataURL('image/jpeg',.88));stopCamera();};
+
+function hashString(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function analyzePixels(data){
+ return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});c.width=64;c.height=64;ctx.drawImage(img,0,0,64,64);const d=ctx.getImageData(0,0,64,64).data;let r=0,g=0,b=0,bright=0,edges=0,n=0,prev=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2];bright+=lum;if(n%64!==0)edges+=Math.abs(lum-prev);prev=lum;n++;}resolve({width:img.naturalWidth,height:img.naturalHeight,ratio:img.naturalWidth/img.naturalHeight,red:r/n,green:g/n,blue:b/n,brightness:bright/n,texture:edges/n});};img.onerror=reject;img.src=data;});
+}
+const templates=[
+ {title:'Dossier « Camion en quête de sens »',desc:'La composition visuelle évoque une mission logistique. Le comité a immédiatement demandé où était le hayon.',verdict:'APTE AU GRAND DÉTOUR',comment:'Après examen absolument non réglementaire, le comité estime que cette image possède un potentiel narratif de 12 palettes et demi. Le service juridique a demandé à ne pas être associé à cette phrase.'},
+ {title:'Dossier « Mystère sur quatre roues (ou pas) »',desc:'Le scanner relève une ambiance visuelle singulière. L’objet exact de la mission reste classé secret-défense du quai 3.',verdict:'APTITUDE À CONFIRMER PAR UN PIGEON',comment:'Le jury hésite entre une tournée exemplaire et une pause-café de 4 h 37. En l’absence de preuves, le dossier est transmis au ministère des choses qui roulent.'},
+ {title:'Dossier « Énigme photographique niveau palette »',desc:'Une image a bien été détectée. C’est déjà une victoire administrative majeure.',verdict:'INAPTE À LA PAPERASSE',comment:'Le comité constate que cette image refuse de remplir le formulaire Cerfa imaginaire n°PL-404. Elle est donc affectée au classement vertical, juste à côté des stylos qui ne marchent plus.'},
+ {title:'Dossier « Opération Livraison Fantôme »',desc:'Le contraste et les couleurs ont déclenché le protocole de tournée exceptionnelle. Les gilets fluo sont prêts.',verdict:'APTE AU CHAOS ORGANISÉ',comment:'Le dossier est jugé compatible avec une aventure fictive comprenant trois ronds-points, une palette mystérieuse et un client qui répond « je suis juste en bas » depuis 1998.'}
+];
+const routeBits=[
+ ['Briefing au dépôt','Le chef de quai présente la mission avec une carte dessinée au dos d’un ticket de caisse. Le GPS annonce : « débrouillez-vous, champion ».'],
+ ['Inspection du véhicule','Le camion est salué poliment. Le contrôle visuel est validé par un hochement de tête très administratif.'],
+ ['Chargement stratégique','Les palettes sont alignées selon une méthode scientifique appelée « ça a l’air droit ». Le comité exige néanmoins une sangle et du bon sens.'],
+ ['Départ en tournée','Le convoi quitte le dépôt avec panache. Le premier rond-point est abordé avec le respect dû aux monuments historiques.'],
+ ['Livraison chez le client','Le colis est remis à son destinataire imaginaire. Celui-ci affirme être « juste derrière la porte » depuis une durée indéterminée.'],
+ ['Gestion des imprévus','Une adresse introuvable, un digicode capricieux et un chat superviseur : la tournée prend une dimension documentaire.'],
+ ['Retour et débriefing','Les documents sont remis, le camion retrouve son emplacement et le comité réclame une prime en croissants.']
+];
+function buildLocalReport(info){
+ const seed=hashString([Math.round(info.red),Math.round(info.green),Math.round(info.blue),Math.round(info.brightness),Math.round(info.texture),info.width,info.height].join('|'));
+ const t=templates[seed%templates.length],rot=seed%routeBits.length;
+ const names=['Briefing au dépôt','Inspection du véhicule','Chargement stratégique','Départ en tournée','Livraison chez le client','Gestion des imprévus','Retour et débriefing'];
+ const steps=routeBits.map((s,i)=>({name:(i+1)+'. '+names[i],text:s[1]}));
+ // The image fingerprint changes the phrasing and order, without pretending to identify a person's abilities.
+ const palettes=['bleu administratif','orange gilet haute visibilité','vert espoir de quai','gris palette réglementaire'];
+ const palette=palettes[seed%palettes.length];
+ steps.forEach((s,i)=>{const idx=(i+rot)%7;s.text+=' Particularité du scan : dominante '+palette+' ; le bureau attribue à cette étape un indice de panache de '+(50+((seed>>>((i%4)*5))%49))+'/100.';});
+ return {subjectTitle:t.title,subjectDesc:t.desc+' Analyse locale illustrative : image '+info.width+' × '+info.height+' px, luminosité moyenne '+Math.round(info.brightness)+'/255.',steps,verdict:t.verdict,certComment:t.comment};
+}
+function validateReport(r){return r&&typeof r.subjectTitle==='string'&&typeof r.subjectDesc==='string'&&Array.isArray(r.steps)&&r.steps.length===7&&r.steps.every(s=>s&&typeof s.name==='string'&&typeof s.text==='string')&&typeof r.verdict==='string'&&typeof r.certComment==='string';}
+async function getReport(){
+ const endpoint=$('endpoint').value.trim();
+ if(endpoint){
+  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageDataUrl:imageData,language:'fr',tone:'humour absurde et caricatural',instruction:'Produis un rapport fictif et humoristique basé uniquement sur le contenu visuel descriptif. Ne déduis jamais la personnalité, les compétences, la santé, le caractère, la fiabilité ou l’aptitude professionnelle d’une personne à partir de son apparence. Ne prends aucune décision réelle de recrutement. Renvoie un JSON avec subjectTitle, subjectDesc, steps exactement 7 objets {name,text}, verdict, certComment.'})});
+  if(!res.ok)throw new Error('Le serveur IA répond HTTP '+res.status);
+  const json=await res.json();if(!validateReport(json))throw new Error('Réponse IA invalide : 7 étapes et les champs attendus sont nécessaires.');return json;
+ }
+ return buildLocalReport(await analyzePixels(imageData));
+}
+analyzeBtn.onclick=async()=>{
+ if(!imageData)return;$('loading').style.display='block';$('results').style.display='none';analyzeBtn.disabled=true;
+ try{const report=await getReport();render(report);}
+ catch(e){alert('Le comité a perdu le fil du dossier : '+e.message+'. Le mode local reste disponible en laissant le champ IA vide.');}
+ finally{$('loading').style.display='none';analyzeBtn.disabled=false;}
+};
+function render(r){
+ $('subjectTitle').textContent=r.subjectTitle;$('subjectDesc').textContent=r.subjectDesc;$('verdict').textContent=r.verdict;$('certComment').textContent=r.certComment;
+ $('verdict').className='badge'+(/inapte|recalé|refus/i.test(r.verdict)?' no':'');
+ const box=$('steps');box.replaceChildren();
+ r.steps.forEach((s,i)=>{const card=document.createElement('article');card.className='step';const num=document.createElement('div');num.className='num';num.textContent=String(i+1).padStart(2,'0');const content=document.createElement('div');const h=document.createElement('h4');h.textContent=s.name;const p=document.createElement('p');p.textContent=s.text;content.append(h,p);card.append(num,content);box.append(card);});
+ $('results').style.display='block';$('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('newTest').onclick=()=>{stopCamera();imageData=null;fileInput.value='';preview.removeAttribute('src');preview.style.display='none';analyzeBtn.disabled=true;$('results').style.display='none';window.scrollTo({top:0,behavior:'smooth'});};
+window.addEventListener('beforeunload',stopCamera);
+</script>
+</body>
+</html>
