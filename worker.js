@@ -33,6 +33,11 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
+    // Les requêtes de navigation et fichiers statiques sont servies par Cloudflare Assets.
+    if (request.method === "GET" && env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
     if (request.method !== "POST") {
       return new Response("Méthode non autorisée", { status: 405, headers: corsHeaders });
     }
