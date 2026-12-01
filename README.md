@@ -16,8 +16,8 @@ Le navigateur envoie la photo au Worker TPD. Le Worker appelle Workers AI côté
 1. Vérifier que le Worker `test-profil-driver` est déployé depuis la branche `main` et que la configuration `wrangler.jsonc` est prise en compte.
 2. Dans Cloudflare, ouvrir **Workers & Pages** puis le Worker **test-profil-driver**.
 3. Dans **Settings / Bindings**, vérifier la présence du binding **Workers AI** nommé exactement `AI`. S'il manque, l'ajouter, puis redéployer.
-4. Accepter une seule fois la licence Meta et les conditions d'utilisation du modèle `@cf/meta/llama-3.2-11b-vision-instruct` depuis le parcours Cloudflare prévu à cet effet. Sans cette acceptation initiale, le modèle peut refuser la première analyse.
-5. Ouvrir l'URL du Worker : une réponse JSON doit indiquer `"ready": true`. Ensuite tester une photo depuis le site.
+4. Vérifier l'état du service à l'adresse `https://test-profil-driver.graffiteck.workers.dev/health` : la réponse doit contenir `\"ready\": true` si le binding est actif.\n5. Accepter une seule fois la licence Meta et les conditions d'utilisation du modèle `@cf/meta/llama-3.2-11b-vision-instruct` depuis le parcours Cloudflare prévu à cet effet. Sans cette acceptation initiale, le modèle peut refuser la première analyse.
+6. Tester une photo depuis le site.
 
 Le fichier `wrangler.jsonc` déclare déjà `"ai": { "binding": "AI" }`. Si le Worker est géré uniquement depuis le tableau de bord sans déploiement Wrangler, le binding doit aussi être ajouté dans les paramètres du Worker.
 
