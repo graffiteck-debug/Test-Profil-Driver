@@ -11,7 +11,7 @@ main{max-width:850px;margin:auto}.panel{background:linear-gradient(145deg,#101d3
 header{display:flex;align-items:center;gap:16px;border-top:3px solid var(--cyan)}.logo{width:66px;height:66px;display:grid;place-items:center;border:2px solid var(--cyan);border-radius:13px;color:var(--cyan);font-weight:900;font-size:23px;letter-spacing:2px;flex:none}
 h1{font-size:clamp(23px,5vw,34px);line-height:1.1;margin:0}h2{font-size:19px;margin:0 0 8px}h3{margin:0 0 8px}.sub{color:var(--muted);margin:7px 0 0}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--cyan);font-weight:800}
 .scanner{background:#070e19;border:1px dashed #3c6485;border-radius:14px;padding:15px;text-align:center}.preview{width:min(100%,360px);aspect-ratio:4/3;object-fit:contain;background:#03070d;border-radius:10px;display:none;margin:0 auto 12px}.placeholder{padding:42px 12px;color:var(--muted)}
-button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0ea5e9,#0369a1);color:white;display:inline-block;margin:5px}button.secondary{background:#1b2b42;border:1px solid #40536e}button:disabled{opacity:.5;cursor:wait}
+button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0ea5e9,#0369a1);color:white;display:inline-block;margin:5px}button.secondary{background:#1b2b42;border:1px solid #40536e}button:disabled{opacity:.5;cursor:wait}.file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.filelabel.secondary{background:#1b2b42;border:1px solid #40536e}
 .status{color:var(--cyan);font:700 12px ui-monospace,monospace;margin:10px}.bar{height:8px;background:#1d2b40;border-radius:20px;overflow:hidden;margin-top:8px}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#f97316,#38bdf8)}
 .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.gauge{background:#101d30;border:1px solid #253a55;border-radius:12px;padding:13px}.gaugehead{display:flex;justify-content:space-between;gap:10px;font-weight:700}.tag{color:#7dd3fc;font-size:12px;font-weight:800;margin-top:6px;letter-spacing:.3px}
 .pill{display:inline-block;padding:6px 10px;border-radius:7px;background:#12344a;color:#7dd3fc;font:800 11px ui-monospace,monospace;letter-spacing:.5px}.resulttitle{font-size:22px;margin:10px 0}.resulttext{color:#d2deeb}.steps{padding-left:23px}.steps li{padding:5px 0;color:#d9e5f2}.profile{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{background:#16263b;border:1px solid #2c4664;border-radius:99px;padding:6px 10px;font-size:12px;color:#cde7fa}
@@ -29,8 +29,9 @@ button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;
 <div class="scanner">
 <img id="preview" class="preview" alt="Aperçu de la photo">
 <div id="placeholder" class="placeholder">Portrait en attente de passage devant la commission du quai.</div>
-<input id="file" type="file" accept="image/*" capture="user" hidden>
-<button id="choose">Charger une photo</button><button id="camera" class="secondary">Prendre un selfie</button>
+<input id="file" class="file-input" type="file" accept="image/*">
+<input id="cameraFile" class="file-input" type="file" accept="image/*" capture="user">
+<label id="choose" class="filelabel" for="file">Charger une photo</label><label id="camera" class="filelabel secondary" for="cameraFile">Prendre un selfie</label>
 <div id="status" class="status">CAPTEUR OPTIQUE EN VEILLE</div>
 </div>
 <p class="small">Les caractéristiques physiques visibles servent uniquement à personnaliser le récit humoristique. Elles ne mesurent aucune aptitude réelle. Utilise une photo avec l'accord de la personne.</p>
@@ -49,9 +50,9 @@ button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;
 const API_URL="https://test-profil-driver.graffiteck.workers.dev/analyser";
 const $=id=>document.getElementById(id);
 let lastResult=null;
-$("choose").onclick=()=>$("file").click();
-$("camera").onclick=()=>{$("file").setAttribute("capture","user");$("file").click()};
-$("file").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)scan(f)});
+function handleSelectedFile(e){const f=e.target.files?.[0];if(f)scan(f);e.target.value="";}
+$("file").addEventListener("change",handleSelectedFile);
+$("cameraFile").addEventListener("change",handleSelectedFile);
 function fallback(){return {categorie:"commission",verdictBadge:"DOSSIER À REVOIR APRÈS LE CAFÉ",titre:"Le candidat intrigue fortement le service exploitation",profilVisuel:"Analyse visuelle partielle — le comité réclame une deuxième photo et un croissant.",analyse:"Premier diagnostic : potentiel administratif considérable. Le candidat pourrait parfaitement superviser le chargement d'un roll de fromages, à condition que le roll accepte ses conditions de travail. La commission hésite entre une tournée de livraison et une carrière prometteuse dans le contrôle qualité des pauses.",jauges:[{nom:"Réveil à 03h45",valeur:31,phrase:"Gros dormeur certifié"},{nom:"Résistance au froid",valeur:76,phrase:"Frigo sur pattes"},{nom:"Manutention des rolls",valeur:54,phrase:"Bras en négociation"},{nom:"Patience chez le client",valeur:42,phrase:"Nerfs en chocolat"},{nom:"Orientation en centre-ville",valeur:68,phrase:"GPS sous pression"},{nom:"Motivation générale",valeur:83,phrase:"Café très motivé"}],etapesLivraison:["Départ du dépôt : contrôle du groupe froid et négociation avec la machine à café.","Passage chez un grossiste type Pro à Pro ou Transgourmet : le roll entre, l'ego reste dehors.","Livraison au supermarché : opération créneau étroit, marche arrière et sueur réglementaire.","Arrêt chez le restaurateur : le chef demande la commande d'hier, livrée demain.","Détour par la fromagerie : le candidat tente de sympathiser avec un reblochon sous température dirigée.","Ramasse fabricant : les Tourtons du Champsaur attendent, les cartons aussi ont leurs exigences.","Retour dépôt : tournée terminée, le chauffeur réclame une médaille et un siège chauffant."],documentTitre:"PROCÈS-VERBAL DE COMMISSION — AFFECTATION FRIGORIFIQUE",documentParagraphe1:"Après examen du dossier, la commission TPD constate un potentiel logistique qui mérite une surveillance rapprochée du quai.",documentParagraphe2:"Affectation envisagée : distribution multi-clients, ramasses fabricants et opérations de manutention sous température dirigée. Réserve : approvisionnement permanent en café."};}
 async function scan(file){
  if(!file.type.startsWith("image/")){alert("Merci de sélectionner une image.");return}
