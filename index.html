@@ -31,7 +31,7 @@ button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;
 <div id="placeholder" class="placeholder">Portrait en attente de passage devant la commission du quai.</div>
 <input id="file" class="file-input" type="file" accept="image/*">
 <input id="cameraFile" class="file-input" type="file" accept="image/*" capture="user">
-<label id="choose" class="filelabel" for="file">Charger une photo</label><label id="camera" class="filelabel secondary" for="cameraFile">Prendre un selfie</label>
+<label id="choose" class="filelabel" for="file">Charger une photo</label><label id="camera" class="filelabel secondary" for="cameraFile">Prendre un selfie</label><button id="launchScan" hidden>🚀 Lancer le scanner</button>
 <div id="status" class="status">CAPTEUR OPTIQUE EN VEILLE</div>
 </div>
 <p class="small">Les caractéristiques physiques visibles servent uniquement à personnaliser le récit humoristique. Elles ne mesurent aucune aptitude réelle. Utilise une photo avec l'accord de la personne.</p>
@@ -49,10 +49,11 @@ button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;
 <script>
 const API_URL="https://test-profil-driver.graffiteck.workers.dev/analyser";
 const $=id=>document.getElementById(id);
-let lastResult=null;
-function handleSelectedFile(e){const f=e.target.files?.[0];if(f)scan(f);e.target.value="";}
+let lastResult=null, selectedFile=null, previewUrl=null;
+function handleSelectedFile(e){const f=e.target.files?.[0];e.target.value="";if(!f)return;if(!f.type.startsWith("image/")){alert("Merci de sélectionner une image.");return;}selectedFile=f;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);$("preview").src=previewUrl;$("preview").style.display="block";$("placeholder").hidden=true;$("launchScan").hidden=false;$("status").textContent="PHOTO CHARGÉE • PRÊTE POUR LE SCAN";$("output").hidden=true;}
 $("file").addEventListener("change",handleSelectedFile);
 $("cameraFile").addEventListener("change",handleSelectedFile);
+$("launchScan").addEventListener("click",()=>{if(selectedFile)scan(selectedFile);});
 function fallback(){return {categorie:"commission",verdictBadge:"DOSSIER À REVOIR APRÈS LE CAFÉ",titre:"Le candidat intrigue fortement le service exploitation",profilVisuel:"Analyse visuelle partielle — le comité réclame une deuxième photo et un croissant.",analyse:"Premier diagnostic : potentiel administratif considérable. Le candidat pourrait parfaitement superviser le chargement d'un roll de fromages, à condition que le roll accepte ses conditions de travail. La commission hésite entre une tournée de livraison et une carrière prometteuse dans le contrôle qualité des pauses.",jauges:[{nom:"Réveil à 03h45",valeur:31,phrase:"Gros dormeur certifié"},{nom:"Résistance au froid",valeur:76,phrase:"Frigo sur pattes"},{nom:"Manutention des rolls",valeur:54,phrase:"Bras en négociation"},{nom:"Patience chez le client",valeur:42,phrase:"Nerfs en chocolat"},{nom:"Orientation en centre-ville",valeur:68,phrase:"GPS sous pression"},{nom:"Motivation générale",valeur:83,phrase:"Café très motivé"}],etapesLivraison:["Départ du dépôt : contrôle du groupe froid et négociation avec la machine à café.","Passage chez un grossiste type Pro à Pro ou Transgourmet : le roll entre, l'ego reste dehors.","Livraison au supermarché : opération créneau étroit, marche arrière et sueur réglementaire.","Arrêt chez le restaurateur : le chef demande la commande d'hier, livrée demain.","Détour par la fromagerie : le candidat tente de sympathiser avec un reblochon sous température dirigée.","Ramasse fabricant : les Tourtons du Champsaur attendent, les cartons aussi ont leurs exigences.","Retour dépôt : tournée terminée, le chauffeur réclame une médaille et un siège chauffant."],documentTitre:"PROCÈS-VERBAL DE COMMISSION — AFFECTATION FRIGORIFIQUE",documentParagraphe1:"Après examen du dossier, la commission TPD constate un potentiel logistique qui mérite une surveillance rapprochée du quai.",documentParagraphe2:"Affectation envisagée : distribution multi-clients, ramasses fabricants et opérations de manutention sous température dirigée. Réserve : approvisionnement permanent en café."};}
 async function scan(file){
  if(!file.type.startsWith("image/")){alert("Merci de sélectionner une image.");return}
