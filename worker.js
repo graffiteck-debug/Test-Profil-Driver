@@ -73,6 +73,15 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
+    if (request.method === "GET" && new URL(request.url).pathname === "/health") {
+      return json({
+        service: "TPD Workers AI",
+        model: MODEL,
+        ready: Boolean(env.AI),
+        message: env.AI ? "Passerelle IA prête." : "Binding Workers AI manquant dans les paramètres Cloudflare."
+      }, 200, corsHeaders);
+    }
+
     if (request.method === "GET" && env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
