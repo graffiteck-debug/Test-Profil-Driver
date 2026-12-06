@@ -146,15 +146,6 @@ export default {
   "jauges": [
     {"nom": "Nom jauge 1", "valeur": 75, "phrase": "Commentaire court"}
   ],
-  "etapesLivraison": [
-    "Étape 1...",
-    "Étape 2...",
-    "Étape 3...",
-    "Étape 4...",
-    "Étape 5...",
-    "Étape 6...",
-    "Étape 7..."
-  ],
   "documentTitre": "TITRE ANNEXE",
   "documentParagraphe1": "Texte ordre de mission",
   "documentParagraphe2": "Complément",
