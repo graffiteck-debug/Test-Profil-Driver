@@ -13,9 +13,12 @@ h1{font-size:clamp(23px,5vw,34px);line-height:1.1;margin:0}h2{font-size:19px;mar
 .scanner{background:#070e19;border:1px dashed #3c6485;border-radius:14px;padding:15px;text-align:center}
 .scan-stage{position:relative;width:min(100%,360px);margin:0 auto 12px;border-radius:10px;overflow:hidden}
 .preview{width:100%;aspect-ratio:4/3;object-fit:contain;background:#03070d;border-radius:10px;display:none}
-.scan-beam{display:none;position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,var(--cyan),#bae6fd,var(--cyan),transparent);box-shadow:0 0 14px 3px rgba(56,189,248,.85);pointer-events:none;z-index:2}
+.scan-grid{display:none;position:absolute;inset:0;background-image:linear-gradient(to right,rgba(56,189,248,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.12) 1px,transparent 1px);background-size:22px 22px;pointer-events:none;z-index:1}
+.scan-grid.active{display:block}
+.scan-beam{display:none;position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,var(--cyan),#e0f2fe,var(--cyan),transparent);box-shadow:0 0 16px 4px rgba(56,189,248,.9);pointer-events:none;z-index:2}
+.scan-tag{position:absolute;right:8px;top:-22px;background:rgba(7,14,25,.92);border:1px solid var(--cyan);color:#bae6fd;font:800 9px/1 ui-monospace,monospace;letter-spacing:1px;padding:3px 6px;border-radius:4px;white-space:nowrap}
 .scan-beam.active{display:block;animation:scanSweep 1.8s ease-in-out infinite alternate}
-@keyframes scanSweep{0%{top:0}100%{top:calc(100% - 4px)}}
+@keyframes scanSweep{0%{top:22px}100%{top:calc(100% - 4px)}}
 .placeholder{padding:42px 12px;color:var(--muted)}
 button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0ea5e9,#0369a1);color:white;display:inline-block;margin:5px}button.secondary{background:#1b2b42;border:1px solid #40536e}button:disabled{opacity:.5;cursor:wait}.file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.filelabel.secondary{background:#1b2b42;border:1px solid #40536e}
 .status{color:var(--cyan);font:700 12px ui-monospace,monospace;margin:10px}.bar{height:8px;background:#1d2b40;border-radius:20px;overflow:hidden;margin-top:8px}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#f97316,#38bdf8)}
@@ -36,7 +39,8 @@ button,.filelabel{border:0;border-radius:10px;padding:12px 17px;font-weight:800;
 <div class="scanner">
 <div class="scan-stage">
 <img id="preview" class="preview" alt="Aperçu de la photo">
-<div id="scanBeam" class="scan-beam" aria-hidden="true"></div>
+<div id="scanGrid" class="scan-grid" aria-hidden="true"></div>
+<div id="scanBeam" class="scan-beam" aria-hidden="true"><span class="scan-tag">LASER QUAI</span></div>
 <div id="placeholder" class="placeholder">Portrait en attente de passage devant la commission du quai.</div>
 </div>
 <input id="file" class="file-input" type="file" accept="image/*">
@@ -67,7 +71,7 @@ $("launchScan").addEventListener("click",()=>{if(selectedFile)scan(selectedFile)
 function fallback(){return {categorie:"commission",verdictBadge:"CONTRAT SUSPENDU • DOSSIER ASSEDIC PRÉ-REMPLI",titre:"Certificat d'aptitude au café délivré, contrat de travail en salle d'attente",profilVisuel:"Détails visuels relevés au quai : tenue de service à l'œil et accessoires sous surveillance du chef de quai.",analyse:"Après délibération express autour d'une scanette qui bipait dans le vide, la commission TPD délivre un certificat d'aptitude conditionnelle au transpalette électrique mais sursoit à la délivrance du contrat de travail : un roll de produits frais a déposé une requête pour défaut d'égards. En cas de refus de rempiler au prochain créneau, le bureau prépare déjà une demande de dossier d'allocation ASSEDIC et glisse un formulaire RQTH « spécial courants d'air du 05 » dans l'enveloppe.",jauges:[{nom:"Aptitude au roll rebelle",valeur:48,phrase:"Négociation tendue au quai"},{nom:"Autonomie de la scanette",valeur:63,phrase:"Bippe surtout quand il faut pas"},{nom:"Survie au créneau de 06h",valeur:37,phrase:"Réveil sous perfusion de café"},{nom:"Diplomatie avec le hayon",valeur:71,phrase:"Descend lentement mais sûrement"},{nom:"Éligibilité dossier ASSEDIC",valeur:82,phrase:"Cerfa déjà tamponné par erreur"},{nom:"Option dossier RQTH quai",valeur:59,phrase:"Spécial allergie aux bons de livraison"}],etapesLivraison:["Départ du dépôt : la scanette refuse de reconnaître le premier roll, le transpalette réclame une pause syndicale.","Passage à Le Moulin de Païou à Gap (05) : expédition de viennoiseries sous haute surveillance thermique.","Livraison au Petit Saint-Michel à Digne-les-Bains (04) : créneau étroit et marche arrière d'anthologie.","Arrêt à Boulangerie Santiago à Veynes (05) : le chef de quai vérifie la température et l'humeur du groupe froid.","Passage à Paniers de nos Vallées à Sisteron (04) : un roll tente une sortie de route sans clignotant.","Livraison à Vival à Orpierre (05) : manœuvre au cordeau entre deux murets et un vélo.","Retour dépôt : le contrat de travail est toujours à l'étude, le dossier ASSEDIC attend sur le coin du bureau."],documentTitre:"DÉCISION DE COMMISSION — APTITUDE, CONTRAT & DOSSIERS QUAI",documentParagraphe1:"La commission TPD statue sur le cas du candidat : certificat d'aptitude noté au registre, délivrance du contrat de travail subordonnée à la paix des rolls, et ouverture préventive d'un dossier d'allocation ASSEDIC ou RQTH selon l'humeur du matin.",documentParagraphe2:"Affectation envisagée : tournée multi-commerces dans les Hautes-Alpes (05) et Alpes-de-Haute-Provence (04) avec contrôle rigoureux du groupe froid et de la scanette.",expediteur:"Le Moulin de Païou",lieuExpedition:"Gap (05)",destinataire:"Paniers de nos Vallées",lieuLivraison:"Sisteron (04)",marchandise:"Denrées réfrigérées & rolls à fort tempérament",temperature:"+2°C à +4°C",creneau:"05h15 – 07h00",consigneQuai:"Ne pas délivrer le contrat avant d'avoir vérifié la batterie de la scanette ; garder un dossier ASSEDIC au chaud."};}
 async function scan(file){
  if(!file||!file.type.startsWith("image/")){alert("Merci de sélectionner une image.");return}
- $("launchScan").disabled=true;$("output").hidden=true;$("certificate").hidden=true;$("scanBeam").classList.add("active");$("status").style.color="var(--cyan)";$("status").textContent="SCAN EN COURS • LECTURE DE LA PHOTO ET RÉDACTION DU DOSSIER...";
+ $("launchScan").disabled=true;$("output").hidden=true;$("certificate").hidden=true;$("scanBeam").classList.add("active");$("scanGrid").classList.add("active");$("status").style.color="var(--cyan)";$("status").textContent="SCAN EN COURS • LECTURE DE LA PHOTO ET RÉDACTION DU DOSSIER...";
  try{
   const img=new Image();img.src=previewUrl||URL.createObjectURL(file);await img.decode();
   const canvas=document.createElement("canvas");
@@ -96,6 +100,7 @@ async function scan(file){
   }finally{
    clearTimeout(timer);
    $("scanBeam").classList.remove("active");
+   $("scanGrid").classList.remove("active");
   }
  }catch(err){
   const msg=err?.name==="AbortError"?"Délai d'attente dépassé (90s)":(err?.message||"service IA indisponible");
