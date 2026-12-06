@@ -6,7 +6,6 @@
  *   Binding type  : Workers AI
  *
  * Modèle : @cf/meta/llama-3.2-11b-vision-instruct
- * Aucun secret API n'est nécessaire dans ce Worker.
  */
 const MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
 
@@ -36,8 +35,8 @@ function extractText(payload) {
 }
 
 function cleanModelJson(value) {
-  let text = typeof value === "string" ? value.trim() : "";
-  text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const rawStr = typeof value === "string" ? value.trim() : JSON.stringify(value || "");
+  let text = rawStr.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
 
   try {
     JSON.parse(text);
@@ -47,10 +46,14 @@ function cleanModelJson(value) {
     const end = text.lastIndexOf("}");
     if (start >= 0 && end > start) {
       const candidate = text.slice(start, end + 1);
-      JSON.parse(candidate);
-      return candidate;
+      try {
+        JSON.parse(candidate);
+        return candidate;
+      } catch {
+        // tombe sur l'erreur détaillée ci-dessous
+      }
     }
-    throw new Error("Le modèle n'a pas renvoyé un JSON valide.");
+    throw new Error("JSON invalide renvoyé par l'IA : " + text.slice(0, 180));
   }
 }
 
@@ -84,7 +87,7 @@ export default {
         service: "TPD Workers AI",
         model: MODEL,
         ready: Boolean(env.AI),
-        message: env.AI ? "Passerelle IA prête." : "Binding Workers AI manquant dans les paramètres Cloudflare."
+        message: env.AI ? "Passerelle IA prête." : "Binding Workers AI manquant."
       }, 200, corsHeaders);
     }
 
@@ -97,7 +100,7 @@ export default {
         service: "TPD Workers AI",
         model: MODEL,
         ready: Boolean(env.AI),
-        message: env.AI ? "Passerelle IA prête." : "Binding Workers AI manquant dans les paramètres Cloudflare."
+        message: env.AI ? "Passerelle IA prête." : "Binding Workers AI manquant."
       }, 200, corsHeaders);
     }
 
@@ -107,13 +110,8 @@ export default {
 
     if (!env.AI || typeof env.AI.run !== "function") {
       return json({
-        error: "Binding Workers AI absent. Ajoute le binding AI dans les paramètres du Worker Cloudflare."
+        error: "Binding Workers AI absent."
       }, 503, corsHeaders);
-    }
-
-    const contentLength = Number(request.headers.get("Content-Length") || 0);
-    if (contentLength > 10 * 1024 * 1024) {
-      return json({ error: "Image trop volumineuse (maximum 10 Mo)." }, 413, corsHeaders);
     }
 
     let payload;
@@ -129,7 +127,7 @@ export default {
     const imageData = imagePart?.inlineData?.data || "";
 
     if (!imageData || !["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
-      return json({ error: "Image absente ou format non pris en charge. Utilise JPEG, PNG ou WebP." }, 400, corsHeaders);
+      return json({ error: "Image absente ou format non pris en charge." }, 400, corsHeaders);
     }
 
     const systemPrompt = payload?.systemInstruction?.parts
@@ -138,12 +136,43 @@ export default {
       .join("\n") || "";
 
     const userPrompt = extractText(payload);
-    const schema = payload?.generationConfig?.responseSchema;
+
+    const jsonTemplate = `{
+  "categorie": "commission",
+  "verdictBadge": "BADGE COURT",
+  "titre": "Titre humoristique",
+  "profilVisuel": "2 ou 3 détails visibles sur la photo",
+  "analyse": "Paragraphe drôle et bienveillant",
+  "jauges": [
+    {"nom": "Nom jauge 1", "valeur": 75, "phrase": "Commentaire court"}
+  ],
+  "etapesLivraison": [
+    "Étape 1...",
+    "Étape 2...",
+    "Étape 3...",
+    "Étape 4...",
+    "Étape 5...",
+    "Étape 6...",
+    "Étape 7..."
+  ],
+  "documentTitre": "TITRE ANNEXE",
+  "documentParagraphe1": "Texte ordre de mission",
+  "documentParagraphe2": "Complément",
+  "expediteur": "Nom commerce",
+  "lieuExpedition": "Ville (05 ou 04)",
+  "destinataire": "Nom commerce",
+  "lieuLivraison": "Ville (05 ou 04)",
+  "marchandise": "Produits frais",
+  "temperature": "+2°C à +4°C",
+  "creneau": "06h00 - 08h00",
+  "consigneQuai": "Consigne drôle"
+}`;
+
     const prompt = [
       systemPrompt,
       userPrompt,
-      schema ? "Respecte précisément ce schéma de données (types et champs) : " + JSON.stringify(schema) : "",
-      "Réponds uniquement avec un objet JSON valide, sans Markdown, sans préambule et sans commentaire. N'ajoute aucun champ hors schéma."
+      "IMPORTANT : Réponds UNIQUEMENT par un objet JSON valide commençant par { et finissant par }, sans aucun texte avant ou après, sans balises Markdown, en suivant exactement cette structure (avec 6 objets dans jauges et 7 chaînes dans etapesLivraison) :",
+      jsonTemplate
     ].filter(Boolean).join("\n\n");
 
     try {
@@ -156,12 +185,11 @@ export default {
       const result = await env.AI.run(MODEL, {
         prompt,
         image: Array.from(imageBytes),
-        max_tokens: 1200,
-        temperature: 0.85,
-        top_p: 0.9
+        max_tokens: 1600,
+        temperature: 0.75
       });
 
-      const generated = result?.response ?? result?.result ?? result?.output_text ?? "";
+      const generated = result?.response ?? result?.result ?? result?.output_text ?? result;
       const modelText = cleanModelJson(generated);
 
       return json({
