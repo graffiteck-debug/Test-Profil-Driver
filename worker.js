@@ -15,7 +15,10 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "https://test-profil-driver.graffiteck.workers.dev"
 ];
 
-const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+const JSON_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store"
+};
 
 function json(data, status, corsHeaders) {
   return new Response(JSON.stringify(data), {
@@ -26,7 +29,10 @@ function json(data, status, corsHeaders) {
 
 function extractText(payload) {
   const parts = payload?.contents?.[0]?.parts || [];
-  return parts.filter((part) => typeof part.text === "string").map((part) => part.text).join("\n");
+  return parts
+    .filter((part) => typeof part.text === "string")
+    .map((part) => part.text)
+    .join("\n");
 }
 
 function cleanModelJson(value) {
@@ -141,11 +147,16 @@ export default {
     ].filter(Boolean).join("\n\n");
 
     try {
-      // Le modèle Vision accepte l'image encodée en base64 sous forme de data URL.
+      const binary = atob(imageData);
+      const imageBytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        imageBytes[i] = binary.charCodeAt(i);
+      }
+
       const result = await env.AI.run(MODEL, {
         prompt,
-        image: `data:${mimeType};base64,${imageData}`,
-        max_tokens: 1900,
+        image: Array.from(imageBytes),
+        max_tokens: 1200,
         temperature: 0.85,
         top_p: 0.9
       });
@@ -153,8 +164,6 @@ export default {
       const generated = result?.response ?? result?.result ?? result?.output_text ?? "";
       const modelText = cleanModelJson(generated);
 
-      // On conserve le format de réponse Gemini attendu par index.html :
-      // candidates[0].content.parts[0].text
       return json({
         candidates: [{ content: { parts: [{ text: modelText }] } }],
         model: MODEL,
