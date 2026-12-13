@@ -1,49 +1,24 @@
-# Connexion sécurisée de TPD à Gemini
+# Déploiement — Auto-test des compétences Chauffeur PL
 
-Le site n'envoie plus la clé API depuis le navigateur. L'appel passe par un Cloudflare Worker ; la clé Gemini est stockée comme **secret côté serveur**.
+Le projet utilise un Cloudflare Worker avec Workers AI. Aucune clé Gemini n'est requise et aucune clé secrète ne doit être placée dans le navigateur ou dans GitHub.
 
-## 1. Révoquer la clé qui a été partagée
+## Fichiers
+- `index.html` : interface et questionnaire.
+- `worker.js` : endpoint IA et génération du rapport.
+- `wrangler.jsonc` : configuration du Worker et binding Workers AI nommé `AI`.
 
-La clé précédemment collée dans une conversation doit être considérée comme compromise : révoque-la dans Google AI Studio / Google Cloud, puis crée une nouvelle clé. Ne colle jamais cette nouvelle clé dans un fichier HTML, JavaScript, GitHub ou dans une conversation.
+## Déploiement
+1. Dans Cloudflare, ouvrir **Workers & Pages** et sélectionner le Worker `test-profil-driver`.
+2. Vérifier dans **Settings → Bindings** que le binding **Workers AI** porte exactement le nom `AI`.
+3. Déployer la branche `main` de ce dépôt si GitHub integration/Workers Builds est configuré. Sinon, récupérer le dépôt puis lancer `npx wrangler deploy` depuis son dossier.
+4. Si Cloudflare demande l'acceptation des conditions du modèle Meta, effectuer cette validation depuis le tableau de bord Cloudflare.
+5. Vérifier l'endpoint de santé : `https://test-profil-driver.graffiteck.workers.dev/health`. La réponse doit contenir `"ready": true`.
+6. Ouvrir le site à la racine du Worker : `https://test-profil-driver.graffiteck.workers.dev/`.
 
-## 2. Déployer le proxy Cloudflare
+## Fonctionnement
+La page envoie au Worker le nom/pseudonyme, l'expérience déclarée, le secteur, les sept réponses et, si elle existe, une photo compressée. Le Worker renvoie un portrait global, une synthèse croisée, des observations visuelles limitées, une décision fictive et un document administratif parodique complet. Il n'y a aucune jauge ni note.
 
-1. Crée un compte Cloudflare si nécessaire.
-2. Installe Node.js puis Wrangler : `npm install -g wrangler`.
-3. Connecte-toi : `wrangler login`.
-4. Dans un dossier de travail, récupère le fichier `worker.js` du dépôt.
-5. Déploie-le : `wrangler deploy worker.js --name tpd-gemini-proxy`.
-6. Ajoute la nouvelle clé comme secret (la commande te demandera de la saisir sans l'afficher) :
-   `wrangler secret put GEMINI_API_KEY --name tpd-gemini-proxy`
-7. Si ton site utilise bien l'adresse GitHub Pages prévue, définis l'origine autorisée :
-   `wrangler deploy worker.js --name tpd-gemini-proxy --var ALLOWED_ORIGIN:https://graffiteck-debug.github.io`
+## Sécurité et limites
+La photo ne sert qu'à décrire des éléments objectivement visibles (tenue, accessoires, décor). Ne pas en déduire l'âge, le genre, la santé, le handicap, la personnalité ou les compétences. Les documents générés sont des parodies, pas des formulaires officiels, des demandes réelles de prestations, des certificats médicaux ou des décisions RH. Ne pas utiliser les résultats pour une décision réelle de recrutement. Utiliser uniquement des photos partagées avec l'accord de la personne.
 
-Cloudflare affiche une adresse de la forme `https://tpd-gemini-proxy.<ton-compte>.workers.dev`.
-
-## 3. Relier le site au Worker
-
-Dans `index.html`, remplace la valeur de `apiUrl` par l'adresse complète du Worker suivie de `/analyser`, par exemple :
-
-```js
-const apiUrl = "https://tpd-gemini-proxy.<ton-compte>.workers.dev/analyser";
-```
-
-Enregistre puis publie cette modification sur GitHub Pages.
-
-## 4. Protéger les dépenses
-
-Le proxy garde la clé secrète, mais un site public peut quand même être appelé par des tiers. Dans Cloudflare, configure une règle de limitation de débit (rate limiting) sur la route du Worker et surveille les quotas/coûts Google. N'active pas une clé sans restriction de quota.
-
-## 5. Tester
-
-- Ouvre le site publié en HTTPS.
-- Charge une image JPG, PNG ou WebP de moins de 10 Mo.
-- Si Gemini répond, le résultat est généré à partir de la photo.
-- Si le proxy ou Gemini est indisponible, l'interface affiche désormais clairement « MODE DÉMO • IA INDISPONIBLE » ; le scénario de secours n'est pas une analyse réelle.
-
-## Important
-
-- Le Worker doit être déployé séparément : GitHub Pages ne peut pas exécuter ce fichier serveur.
-- La clé doit exister uniquement dans le secret Cloudflare `GEMINI_API_KEY`.
-- Les photos sont transmises à Google Gemini pour analyse. Évite d'utiliser des photos de personnes sans leur accord.
-- TPD est une parodie : ses appréciations visuelles ne mesurent pas les compétences professionnelles et ne doivent jamais servir à une décision réelle de recrutement.
+Si le Worker n'est pas encore déployé, la mise à jour GitHub seule ne modifie pas le service déjà en production : il faut publier aussi `worker.js` sur Cloudflare.
