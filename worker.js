@@ -1,207 +1,96 @@
 /**
- * TPD — passerelle Cloudflare Workers AI (vision)
- *
- * Binding requis dans Cloudflare :
- *   Variable name : AI
- *   Binding type  : Workers AI
- *
- * Modèle : @cf/meta/llama-3.2-11b-vision-instruct
+ * Auto-test des compétences – Chauffeur PL
+ * Cloudflare Worker + Workers AI (binding AI requis).
  */
 const MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
-
-const DEFAULT_ALLOWED_ORIGINS = [
-  "https://graffiteck-debug.github.io",
-  "https://test-profil-driver.graffiteck.workers.dev"
-];
-
-const JSON_HEADERS = {
-  "Content-Type": "application/json; charset=utf-8",
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+  "Access-Control-Allow-Headers": "Content-Type",
   "Cache-Control": "no-store"
 };
-
-function json(data, status, corsHeaders) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, ...JSON_HEADERS }
-  });
-}
-
-function extractText(payload) {
-  const parts = payload?.contents?.[0]?.parts || [];
-  return parts
-    .filter((part) => typeof part.text === "string")
-    .map((part) => part.text)
-    .join("\n");
-}
-
-function cleanModelJson(value) {
-  const rawStr = typeof value === "string" ? value.trim() : JSON.stringify(value || "");
-  let text = rawStr.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-
-  try {
-    JSON.parse(text);
-    return text;
-  } catch {
-    const start = text.indexOf("{");
-    const end = text.lastIndexOf("}");
-    if (start >= 0 && end > start) {
-      const candidate = text.slice(start, end + 1);
-      try {
-        JSON.parse(candidate);
-        return candidate;
-      } catch {
-        // tombe sur l'erreur détaillée ci-dessous
-      }
-    }
-    throw new Error("JSON invalide renvoyé par l'IA : " + text.slice(0, 180));
+function reply(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...CORS}});}
+function extractObject(raw){
+  if(typeof raw!=="string")return null;
+  const s=raw.replace(/```json/gi,"").replace(/```/g,"").trim();
+  const start=s.indexOf("{");if(start<0)return null;
+  let depth=0,inString=false,escape=false;
+  for(let i=start;i<s.length;i++){
+    const c=s[i];
+    if(inString){if(escape)escape=false;else if(c==="\\")escape=true;else if(c==='"')inString=false;continue;}
+    if(c==='"')inString=true;else if(c==="{")depth++;else if(c==="}"&&--depth===0){try{return JSON.parse(s.slice(start,i+1));}catch{return null;}}
   }
+  return null;
 }
-
+function fallback(driver,reason){
+ const name=String(driver?.name||"Candidat");
+ return {
+  nickname:"Le candidat en instance de tamponnage",
+  profil:"Le dossier de "+name+" présente un mélange intéressant de bonne volonté, de contraintes de tournée et de négociations plus ou moins cordiales avec l'administration du quai. L'expérience déclarée de "+Number(driver?.experience||0)+" an(s) est prise en compte, sans permettre à elle seule de conclure à une maîtrise universelle du transpalette.",
+  analyse:"Le service de rédaction automatique n'a pas réussi à produire son analyse globale. Aucun jugement n'est donc porté sur les réponses. La commission demande une nouvelle délibération lorsque le serveur aura terminé sa pause.",
+  observationsPhoto:driver?.photo?"La photo a été reçue, mais aucune observation n'a pu être générée.":"Aucune photographie n'a été jointe au dossier.",
+  decision:"DÉLIBÉRATION AJOURNÉE",
+  motif:"Le rapport automatique est momentanément indisponible.",
+  documentType:"NOTIFICATION DE MISE EN ATTENTE ADMINISTRATIVE",
+  documentObjet:"Mise en attente du dossier pour cause de serveur en pause café",
+  documentCorps:"Article 1 — Le dossier est placé en attente technique.\n\nArticle 2 — Le candidat est prié de conserver ses documents, son calme et une distance réglementaire avec les rolls récalcitrants.\n\nArticle 3 — La commission se réunira à nouveau dès que le serveur aura terminé sa pause.",
+  documentDecision:"DÉCISION PROVISOIRE : dossier ajourné, café autorisé.",
+  verdict:"Le dossier est en attente, mais le café est validé.",
+  conclusion:"Détail technique : "+String(reason||"format de réponse IA inexploitable").slice(0,240)
+ };
+}
+function normalize(d,driver){
+ const f=fallback(driver);
+ const fields=["nickname","profil","analyse","observationsPhoto","decision","motif","documentType","documentObjet","documentCorps","documentDecision","verdict","conclusion"];
+ const out={};for(const k of fields)out[k]=typeof d?.[k]==="string"&&d[k].trim()?d[k].trim():f[k];
+ return out;
+}
 export default {
-  async fetch(request, env) {
-    const configuredOrigins = env.ALLOWED_ORIGIN
-      ? env.ALLOWED_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean)
-      : DEFAULT_ALLOWED_ORIGINS;
-
-    const origin = request.headers.get("Origin") || "";
-    const isAllowedOrigin = !origin || configuredOrigins.includes(origin);
-    const corsOrigin = isAllowedOrigin && origin ? origin : configuredOrigins[0];
-
-    const corsHeaders = {
-      "Access-Control-Allow-Origin": corsOrigin,
-      "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Vary": "Origin"
-    };
-
-    if (!isAllowedOrigin) {
-      return new Response("Origine non autorisée", { status: 403, headers: corsHeaders });
-    }
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders });
-    }
-
-    if (request.method === "GET" && new URL(request.url).pathname === "/health") {
-      return json({
-        service: "TPD Workers AI",
-        model: MODEL,
-        ready: Boolean(env.AI),
-        message: env.AI ? "Passerelle IA prête." : "Binding Workers AI manquant."
-      }, 200, corsHeaders);
-    }
-
-    if (request.method === "GET" && env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
-
-    if (request.method === "GET") {
-      return json({
-        service: "TPD Workers AI",
-        model: MODEL,
-        ready: Boolean(env.AI),
-        message: env.AI ? "Passerelle IA prête." : "Binding Workers AI manquant."
-      }, 200, corsHeaders);
-    }
-
-    if (request.method !== "POST") {
-      return json({ error: "Méthode non autorisée." }, 405, corsHeaders);
-    }
-
-    if (!env.AI || typeof env.AI.run !== "function") {
-      return json({
-        error: "Binding Workers AI absent."
-      }, 503, corsHeaders);
-    }
-
-    let payload;
-    try {
-      payload = await request.json();
-    } catch {
-      return json({ error: "Corps JSON invalide." }, 400, corsHeaders);
-    }
-
-    const parts = payload?.contents?.[0]?.parts || [];
-    const imagePart = parts.find((part) => part?.inlineData?.data);
-    const mimeType = imagePart?.inlineData?.mimeType || "";
-    const imageData = imagePart?.inlineData?.data || "";
-
-    if (!imageData || !["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
-      return json({ error: "Image absente ou format non pris en charge." }, 400, corsHeaders);
-    }
-
-    const systemPrompt = payload?.systemInstruction?.parts
-      ?.filter((part) => typeof part.text === "string")
-      .map((part) => part.text)
-      .join("\n") || "";
-
-    const userPrompt = extractText(payload);
-
-    const jsonTemplate = `{
-  "categorie": "commission",
-  "verdictBadge": "BADGE COURT",
-  "titre": "Titre humoristique",
-  "profilVisuel": "2 ou 3 détails visibles sur la photo",
-  "analyse": "Paragraphe drôle et bienveillant",
-  "jauges": [
-    {"nom": "Nom jauge 1", "valeur": 75, "phrase": "Commentaire court"}
-  ],
-  "etapesLivraison": [
-    "Étape 1...",
-    "Étape 2...",
-    "Étape 3...",
-    "Étape 4...",
-    "Étape 5...",
-    "Étape 6...",
-    "Étape 7..."
-  ],
-  "documentTitre": "TITRE ANNEXE",
-  "documentParagraphe1": "Texte ordre de mission",
-  "documentParagraphe2": "Complément",
-  "expediteur": "Nom commerce",
-  "lieuExpedition": "Ville (05 ou 04)",
-  "destinataire": "Nom commerce",
-  "lieuLivraison": "Ville (05 ou 04)",
-  "marchandise": "Produits frais",
-  "temperature": "+2°C à +4°C",
-  "creneau": "06h00 - 08h00",
-  "consigneQuai": "Consigne drôle"
-}`;
-
-    const prompt = [
-      systemPrompt,
-      userPrompt,
-      "IMPORTANT : Réponds UNIQUEMENT par un objet JSON valide commençant par { et finissant par }, sans aucun texte avant ou après, sans balises Markdown, en suivant exactement cette structure (avec 6 objets dans jauges et 7 chaînes dans etapesLivraison) :",
-      jsonTemplate
-    ].filter(Boolean).join("\n\n");
-
-    try {
-      const binary = atob(imageData);
-      const imageBytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        imageBytes[i] = binary.charCodeAt(i);
-      }
-
-      const result = await env.AI.run(MODEL, {
-        prompt,
-        image: Array.from(imageBytes),
-        max_tokens: 1600,
-        temperature: 0.75
-      });
-
-      const generated = result?.response ?? result?.result ?? result?.output_text ?? result;
-      const modelText = cleanModelJson(generated);
-
-      return json({
-        candidates: [{ content: { parts: [{ text: modelText }] } }],
-        model: MODEL,
-        provider: "Cloudflare Workers AI"
-      }, 200, corsHeaders);
-    } catch (error) {
-      return json({
-        error: "Échec de l'analyse Workers AI.",
-        details: String(error?.message || error).slice(0, 400)
-      }, 502, corsHeaders);
-    }
+ async fetch(request,env){
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});
+  if(request.method==="GET"&&new URL(request.url).pathname==="/health")return reply({service:"Auto-test des compétences – Chauffeur PL",model:MODEL,ready:Boolean(env.AI)});
+  if(request.method!=="POST")return reply({error:"Méthode non autorisée."},405);
+  if(!env.AI||typeof env.AI.run!=="function")return reply({error:"Binding Workers AI « AI » absent dans Cloudflare."},503);
+  let body;try{body=await request.json();}catch{return reply({error:"Corps JSON invalide."},400);}
+  const driver=body.driver||{},answers=Array.isArray(body.answers)?body.answers:[];
+  if(!answers.length)return reply({error:"Les réponses au questionnaire sont absentes."},400);
+  const photo=typeof body.photo==="string"&&body.photo.startsWith("data:image/")?body.photo:"";
+  const systemPrompt=`Tu es le rédacteur de l'Auto-test des compétences – Chauffeur PL, une application parodique entre collègues du transport frigorifique.
+Tu dois rédiger un rapport global, cohérent, vivant, piquant et drôle, en français. Tu dois CROISER les sept réponses entre elles, et non faire sept commentaires séparés. Repère les tendances, les contradictions, les priorités du candidat, son rapport déclaré à la sécurité, aux imprévus, à la traçabilité, aux clients et à l'organisation. Personnalise le texte avec son nom, son expérience déclarée et son secteur. Ne fabrique pas de réponses ni de faits professionnels.
+La photo est facultative. Si elle est fournie, décris seulement 1 à 3 éléments objectivement visibles (vêtement, accessoire, décor, qualité de l'image). Ne déduis jamais de la photo l'âge, le genre, l'origine, la santé, le handicap, la personnalité, les compétences ou l'aptitude au travail.
+Choisis un seul document administratif PARODIQUE adapté à la synthèse : avenant fictif au contrat, demande fictive de mutation, convocation en formation, mise au repos administratif, notification de surveillance des rolls, demande imaginaire de changement de métier, certificat fantaisie de spécialiste du quai, ou invention équivalente. Tu peux évoquer une « demande ASSEDIC imaginaire » uniquement comme gag, jamais rédiger un véritable dossier de demande d'allocation, de RQTH, un certificat médical ou un document officiel.
+Le document doit être entièrement rédigé et drôle : référence inventée, objet, motifs tirés de l'analyse globale, articles numérotés, décision finale et signature fictive. Ne présente jamais le résultat comme un vrai avis RH, médical, juridique, d'embauche ou d'ouverture de droits.
+AUCUNE jauge, note, score, pourcentage, classement ou analyse réponse par réponse.
+Réponds uniquement par un objet JSON valide sans Markdown, sans texte avant ou après, avec exactement ces clés :
+{"nickname":"Surnom","profil":"Portrait global détaillé en 1 à 2 paragraphes","analyse":"Synthèse croisée des réponses en 2 à 3 paragraphes","observationsPhoto":"Observations visibles ou indication qu'aucune photo n'a été fournie","decision":"Décision humoristique courte","motif":"Justification globale de la décision","documentType":"Intitulé du document fictif","documentObjet":"Objet administratif","documentCorps":"Document intégral avec articles numérotés et motifs détaillés","documentDecision":"Décision formelle fictive et absurde","verdict":"Verdict final mémorable","conclusion":"Conclusion personnalisée"}
+Toutes les clés sont obligatoires et toutes les valeurs doivent être des chaînes de caractères.`;
+  const userText=`CANDIDAT : ${String(driver.name||"Candidat")}
+EXPÉRIENCE DÉCLARÉE : ${Number(driver.experience||0)} année(s)
+SECTEUR : ${String(driver.sector||"Non précisé")}
+RÉPONSES AUX SEPT QUESTIONS (à croiser globalement) :
+${JSON.stringify(answers,null,2)}
+Rédige le rapport complet et le document fictif personnalisé.`;
+  let content=userText;
+  if(photo){
+   const match=photo.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+   if(match)content=[{type:"text",text:userText},{type:"image_url",image_url:{url:photo}}];
   }
+  try{
+   let result;
+   try{
+    result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:2200,temperature:0.75});
+   }catch(error){
+    if(String(error?.message||error).toLowerCase().includes("agree")){
+     await env.AI.run(MODEL,{prompt:"agree"});
+     result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:2200,temperature:0.75});
+    }else throw error;
+   }
+   const raw=result?.response||result?.result||"";
+   const parsed=extractObject(raw);
+   if(!parsed)return reply(fallback(driver,"L'IA a répondu dans un format inexploitable. Un dossier de secours a été généré."));
+   return reply(normalize(parsed,driver));
+  }catch(error){
+   return reply(fallback(driver,String(error?.message||error)));
+  }
+ }
 };
