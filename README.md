@@ -1,32 +1,27 @@
-# TPD — Test Profil Chauffeur
+# Auto-test des compétences – Chauffeur PL
 
-Application web humoristique : une photo sert de point de départ à un scénario fictif de tournée et à un certificat fantaisie.
+Application web parodique pour générer un portrait rédactionnel global et un document administratif fictif à partir d'un questionnaire de sept questions et, facultativement, d'une photo.
 
-## Architecture IA
+## Fichiers
+- `index.html` : interface, questionnaire et impression du dossier.
+- `worker.js` : passerelle Cloudflare Workers AI.
+- `wrangler.jsonc` : configuration du Worker et binding AI.
 
-- **Interface** : `index.html`
-- **Passerelle serveur** : `worker.js`
-- **Moteur de vision** : Cloudflare Workers AI, modèle `@cf/meta/llama-3.2-11b-vision-instruct`
-- **Binding** : `AI`, déclaré dans `wrangler.jsonc`
+## Fonctionnement
+1. Le candidat indique un nom ou pseudonyme, son expérience et son secteur.
+2. Il peut joindre une photo facultative.
+3. Il répond à sept questions à choix fermé, présentées dans un ordre aléatoire.
+4. Le Worker demande à l'IA une analyse globale croisant les réponses, puis la rédaction d'un document parodique intégral.
+5. Le site affiche le portrait, la synthèse, les observations visuelles, la décision, le document et le verdict. Aucun score, pourcentage ou jauge n'est affiché.
 
-Le navigateur envoie la photo au Worker TPD. Le Worker appelle Workers AI côté serveur et renvoie le rapport au format attendu par l'interface. Aucune clé API Cloudflare ou Gemini n'est exposée dans le navigateur.
+## Déploiement Cloudflare
+- Déployer le contenu de ce dépôt sur le Worker nommé `test-profil-driver`.
+- Vérifier dans **Settings → Bindings** que le binding Workers AI est nommé exactement `AI`.
+- Conserver le modèle `@cf/meta/llama-3.2-11b-vision-instruct` et accepter ses conditions d'utilisation si Cloudflare le demande.
+- Vérifier `https://test-profil-driver.graffiteck.workers.dev/health`. La réponse doit indiquer `"ready": true`.
+- La page appelle le Worker à la racine : `https://test-profil-driver.graffiteck.workers.dev/`.
 
-## Activation sur Cloudflare
+## Sécurité et limites
+La photographie ne sert qu'à décrire des éléments visibles non sensibles. Elle ne permet pas de déduire des compétences, une personnalité, l'âge, le genre ou la santé. Les documents générés sont des parodies et ne sont ni des formulaires officiels, ni des demandes réelles de prestations, de reconnaissance de handicap ou des certificats médicaux. Ne pas utiliser les résultats pour une décision réelle de recrutement.
 
-1. Vérifier que le Worker `test-profil-driver` est déployé depuis la branche `main` et que la configuration `wrangler.jsonc` est prise en compte.
-2. Dans Cloudflare, ouvrir **Workers & Pages** puis le Worker **test-profil-driver**.
-3. Dans **Settings / Bindings**, vérifier la présence du binding **Workers AI** nommé exactement `AI`. S'il manque, l'ajouter, puis redéployer.
-4. Vérifier l'état du service à l'adresse `https://test-profil-driver.graffiteck.workers.dev/health` : la réponse doit contenir `\"ready\": true` si le binding est actif.\n5. Accepter une seule fois la licence Meta et les conditions d'utilisation du modèle `@cf/meta/llama-3.2-11b-vision-instruct` depuis le parcours Cloudflare prévu à cet effet. Sans cette acceptation initiale, le modèle peut refuser la première analyse.
-6. Tester une photo depuis le site.
-
-Le fichier `wrangler.jsonc` déclare déjà `"ai": { "binding": "AI" }`. Si le Worker est géré uniquement depuis le tableau de bord sans déploiement Wrangler, le binding doit aussi être ajouté dans les paramètres du Worker.
-
-## Déploiement
-
-Avec une intégration GitHub/Workers Builds, un push sur `main` déclenche le déploiement si les builds automatiques sont activés. Sinon, redéployer le Worker depuis Cloudflare après avoir vérifié le binding.
-
-## Confidentialité et usage
-
-La photo est transmise au modèle pour produire le rapport, mais l'application ne doit pas inférer l'âge, le sexe, le genre, l'origine, la santé ou les compétences à partir du visage. Les observations visuelles non sensibles ne servent qu'à personnaliser le texte humoristique. Aucun résultat ne doit servir à une décision de recrutement. Utiliser uniquement des photos partagées avec l'accord de la personne.
-
-Aucune clé secrète ne doit être placée dans `index.html` ou dans le dépôt GitHub.
+Aucune clé API n'est stockée dans le navigateur ou dans ce dépôt.
