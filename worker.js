@@ -78,11 +78,11 @@ Rédige le rapport complet et le document fictif personnalisé.`;
   try{
    let result;
    try{
-    result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:1800,temperature:0.75});
+    result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:3000,temperature:0.75});
    }catch(error){
     if(String(error?.message||error).toLowerCase().includes("agree")){
      await env.AI.run(MODEL,{prompt:"agree"});
-     result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:2200,temperature:0.75});
+     result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:3000,temperature:0.75});
     }else throw error;
    }
    const raw=result?.response??result?.result??"";
