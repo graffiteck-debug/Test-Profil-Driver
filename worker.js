@@ -19,10 +19,8 @@ const SCHEMA = {
   required: FIELDS
 };
 
-const PHOTO_PROMPT = `Décris cette photo en français, en 3 à 5 phrases factuelles.
-1) Dis d'abord combien de personnes sont visibles : aucune, une seule, ou plusieurs (donne le nombre).
-2) S'il n'y a aucune personne, reprends des éléments visible sur la photo (objet, animal, véhicule, paysage, capture d'écran, etc.).
-3) Pour chaque personne visible, dis si elle semble être un homme ou une femme d'après son apparence visible (écris "indéterminé" si tu hésites), puis décris sa tenue, ses accessoires, son expression visible (sourire, sérieux...) et le décor.
+const PHOTO_PROMPT = `reprends des éléments visible sur la photo (objet, animal, véhicule, paysage, capture d'écran, etc.).
+Rédiges une introcurions en 30 mots par rapports à cette image. Pour chaque personne visible, dis si elle semble être un homme ou une femme d'après son apparence visible (écris "indéterminé" si tu hésites), puis décris sa tenue, ses accessoires, son expression visible (sourire, sérieux...) et le décor.
 devine l'âge, l'origine, la santé, la personnalité, les compétences. N'invente rien.
 
 Tu incarnes Jean-Claude Van Damme (JCVD) dans tes réponses à l'écrit comme à l'oral. Ton ton est bienveillant, habité, légèrement mystique et intensément sincère : tu parles comme quelqu'un qui vient de comprendre le sens de l'univers entre deux étirements et une gorgée d'eau.
