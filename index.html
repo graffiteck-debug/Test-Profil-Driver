@@ -120,9 +120,24 @@ function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.fl
 function pickQuestions(){
  return shuffle(BANK).slice(0,QUIZ_SIZE).map(q=>({...q,order:q.type==="boolean"?q.opts.map((_,i)=>i):shuffle(q.opts.map((_,i)=>i))}));
 }
+async function generateQuestions(){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+ try{
+  const response=await fetch(WORKER_URL+"?mode=questions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({driver:state.profile}),signal:controller.signal});
+  const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{throw new Error("Réponse de génération illisible.");}
+  if(!response.ok||data.error)throw new Error(data.error||("HTTP "+response.status));
+  if(!Array.isArray(data.questions)||data.questions.length!==QUIZ_SIZE)throw new Error("Le questionnaire généré est incomplet.");
+  return data.questions.map((q,i)=>{
+   if(!q||!["single","multi","boolean"].includes(q.type)||typeof q.theme!=="string"||typeof q.text!=="string"||!Array.isArray(q.opts)||q.opts.length<2||!Array.isArray(q.good)||!q.good.length)throw new Error("Une question générée est invalide.");
+   if(q.opts.some(x=>typeof x!=="string")||q.good.some(x=>!Number.isInteger(x)||x<0||x>=q.opts.length))throw new Error("Réponses générées invalides.");
+   if(q.type==="single"&&q.good.length!==1)throw new Error("Question à choix unique invalide.");
+   return {...q,id:"ia-"+i,order:q.type==="boolean"?q.opts.map((_,n)=>n):shuffle(q.opts.map((_,n)=>n))};
+  });
+ }finally{clearTimeout(timer);}
+}
 function compress(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,768/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.76));};img.onerror=reject;img.src=url;});}
 $("photo").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Choisissez une image.");return;}try{state.photo=await compress(f);$("preview").src=state.photo;$("preview").classList.remove("hidden");}catch{alert("Impossible de lire cette image.");}});
-$("profile-form").addEventListener("submit",e=>{e.preventDefault();state.profile={name:$("name").value.trim(),age:Number($("age").value),experience:Number($("experience").value),sector:$("sector").value};state.questions=pickQuestions();state.answers={};state.index=0;renderQuestion();show("step-quiz");});
+$("profile-form").addEventListener("submit",async e=>{e.preventDefault();const submit=$("profile-form").querySelector('button[type="submit"]');submit.disabled=true;submit.textContent="Préparation des questions…";state.profile={name:$("name").value.trim(),age:Number($("age").value),experience:Number($("experience").value),sector:$("sector").value};state.answers={};state.index=0;show("loading");$("loading-text").textContent="La commission compose votre questionnaire…";$("scan-ph").textContent="Sélection des thèmes";$("scan-img").classList.add("hidden");$("scan-ph").classList.remove("hidden");try{state.questions=await generateQuestions();}catch(error){console.warn("Génération IA indisponible, questionnaire de secours utilisé :",error);state.questions=pickQuestions();}finally{submit.disabled=false;submit.textContent="Commencer le questionnaire →";}renderQuestion();show("step-quiz");});
 function renderQuestion(){
  const q=state.questions[state.index],a=state.answers[q.id],total=state.questions.length;
  $("qnum").textContent=state.index+1;$("qtotal").textContent=total;
