@@ -10,6 +10,34 @@ const CORS = {
   "Cache-Control": "no-store"
 };
 function reply(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...CORS}});}
+
+// Lit un JSON même si le modèle a mis des "\" parasites ou des retours à la ligne mal échappés.
+function parseLoose(t){
+  try{return JSON.parse(t);}catch{}
+  let o="",inS=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(inS){
+      if(c==="\\"){
+        const n=t[i+1];
+        if(n!==undefined&&'"\\/bfnrtu'.includes(n)){o+=c+n;i++;}
+      }
+      else if(c==='"'){o+=c;inS=false;}
+      else if(c==="\n"){o+="\\n";}
+      else if(c==="\r"){}
+      else if(c==="\t"){o+="\\t";}
+      else o+=c;
+    }else{
+      if(c==="\\"){
+        const n=t[i+1];
+        if(n==="n"||n==="r"||n==="t")i++;
+      }
+      else{o+=c;if(c==='"')inS=true;}
+    }
+  }
+  try{return JSON.parse(o);}catch{return null;}
+}
+
 function extractObject(raw){
   if(typeof raw!=="string")return null;
   const s=raw.replace(/```json/gi,"").replace(/```/g,"").trim();
@@ -18,7 +46,7 @@ function extractObject(raw){
   for(let i=start;i<s.length;i++){
     const c=s[i];
     if(inString){if(escape)escape=false;else if(c==="\\")escape=true;else if(c==='"')inString=false;continue;}
-    if(c==='"')inString=true;else if(c==="{")depth++;else if(c==="}"&&--depth===0){try{return JSON.parse(s.slice(start,i+1));}catch{return null;}}
+    if(c==='"')inString=true;else if(c==="{")depth++;else if(c==="}"&&--depth===0){return parseLoose(s.slice(start,i+1));}
   }
   return null;
 }
@@ -87,8 +115,8 @@ IMPORTANT : réponds UNIQUEMENT par un objet JSON valide avec les clés nickname
     }else throw error;
    }
    const raw=result?.response??result?.result??"";
-const parsed=(raw&&typeof raw==="object")?raw:extractObject(raw);
-if(!parsed)return reply(fallback(driver,"Format inexploitable. Début de la réponse : "+String(raw).slice(0,200)));
+   const parsed=(raw&&typeof raw==="object")?raw:extractObject(raw);
+   if(!parsed)return reply(fallback(driver,"Format inexploitable. Début de la réponse : "+String(raw).slice(0,200)));
    return reply(normalize(parsed,driver));
   }catch(error){
    return reply(fallback(driver,String(error?.message||error)));
