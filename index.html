@@ -25,6 +25,12 @@ button:disabled{opacity:.5;cursor:wait}.secondary{background:#edf3f7;color:#243b
 .status{font-size:12px;color:#64748b;font-weight:700}
 .verdict-text{font-size:16px;line-height:1.85;white-space:normal;margin-top:6px}
 .report-photo{display:block;width:100%;max-width:280px;max-height:320px;object-fit:cover;border-radius:12px;border:3px solid #cbd5e1;margin:12px 0}
+.doc{background:#fff;border:2px solid #cbd5e1;border-radius:5px;padding:24px;margin-top:26px;color:#1e293b}
+.doc-head{text-align:center;border-bottom:2px solid #1e293b;padding-bottom:15px;margin-bottom:18px}.doc-head .brand{font-size:22px;font-weight:900;letter-spacing:.12em;color:#168acb}
+.doc-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f1f5f9;padding:12px;margin:15px 0}
+.doc-meta div{font-size:13px}.doc-meta b{display:block;color:#475569}
+.doc-body{white-space:pre-line;line-height:1.8}
+.signature{margin-top:30px;text-align:right;font-style:italic}
 .scanbox{position:relative;width:230px;height:270px;margin:20px auto 10px;border-radius:14px;overflow:hidden;background:#0b1f33;border:2px solid #168acb;box-shadow:0 0 24px #168acb55}
 .scanbox img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
 .scan-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#7dd3fc;font-weight:800;letter-spacing:.08em;font-size:13px;text-transform:uppercase}
@@ -35,12 +41,12 @@ button:disabled{opacity:.5;cursor:wait}.secondary{background:#edf3f7;color:#243b
 @keyframes pulse{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.scanline,.pulse{animation:none}}
 footer{text-align:center;color:#718096;font-size:12px;padding:10px 15px 30px}
-@media(max-width:560px){.card{padding:16px}}
-@media print{body{background:white}.noprint,header,footer,#step-profile,#step-quiz,#loading{display:none!important}main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0}}
+@media(max-width:560px){.card{padding:16px}.doc{padding:15px}.doc-meta{grid-template-columns:1fr}}
+@media print{body{background:white}.noprint,header,footer,#step-profile,#step-quiz,#loading{display:none!important}main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0}.doc{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header><div><div class="eyebrow">Commission indépendante des situations de quai</div><h1>Auto-test des compétences – Chauffeur PL</h1><p>Sept questions tirées au hasard, et le verdict de Jean-Marc.</p></div></header>
+<header><div><div class="eyebrow">Commission indépendante des situations de quai</div><h1>Auto-test des compétences – Chauffeur PL</h1><p>Sept questions tirées au hasard, un verdict et un document administratif.</p></div></header>
 <main>
 <section id="step-profile" class="card">
  <div class="eyebrow">Étape 1 · Ouverture du dossier</div><h2>Quelques renseignements avant délibération</h2>
@@ -59,19 +65,24 @@ footer{text-align:center;color:#718096;font-size:12px;padding:10px 15px 30px}
  <div class="actions"><button id="back" class="secondary">← Précédent</button><button id="next">Valider →</button></div>
 </section>
 <section id="loading" class="card hidden" style="text-align:center">
- <div class="eyebrow pulse">Traitement du test en cours</div>
- <h2>Jean-Marc examine le dossier…</h2>
+ <div class="eyebrow pulse">Dossier en cours de traitement</div>
+ <h2>L'équipe analyse le dossier…</h2>
  <div class="scanbox"><img id="scan-img" alt="Photo en cours de scan" class="hidden"><div id="scan-ph" class="scan-ph">Analyse des réponses</div><div class="scanline"></div></div>
- <p class="muted" id="loading-text">Traitement du test en cours…</p>
+ <p class="muted" id="loading-text">Dossier en cours de traitement…</p>
 </section>
 <section id="report" class="hidden">
  <div class="card">
-  <div class="eyebrow">Commission du quai</div><h2>Le verdict de Jean-Marc</h2>
+  <div class="eyebrow">Commission du quai</div><h2>Le verdict de la commission</h2>
   <img id="report-photo" alt="Photo du dossier" class="report-photo hidden">
   <div id="report-text" class="verdict-text"></div>
-  <p class="muted" style="border-top:1px solid var(--line);padding-top:15px;margin-top:25px">Texte entièrement fictif, destiné au divertissement entre collègues. Il ne constitue ni une évaluation réelle, ni un document officiel.</p>
+  <div class="doc">
+   <div class="doc-head"><div class="brand">A.T.C. / COMMISSION DU QUAI</div><div class="muted">Service qualité · chaîne du froid</div><h2 id="doc-title" style="margin-top:12px"></h2></div>
+   <div class="doc-meta"><div><b>Référence du dossier</b><span id="doc-number"></span></div><div><b>Personne concernée</b><span id="doc-person"></span></div><div><b>Objet</b><span id="doc-subject"></span></div><div><b>Date</b><span id="doc-date"></span></div></div>
+   <div id="doc-body" class="doc-body"></div>
+   <div class="signature"><div id="doc-final"></div><br>La commission du quai<br><b>Service qualité – chaîne du froid</b></div>
+  </div>
  </div>
- <div class="actions noprint"><button id="restart" class="secondary">Nouveau dossier</button><button id="print">Imprimer le verdict</button></div>
+ <div class="actions noprint"><button id="restart" class="secondary">Nouveau dossier</button><button id="print">Imprimer le dossier</button></div>
 </section>
 </main><footer>Auto-test des compétences – Chauffeur PL · Service des situations de quai · 04 / 05</footer>
 <script>
@@ -101,7 +112,7 @@ const BANK=[
 {id:"signature",theme:"Signature",type:"single",text:"Un client vous demande de signer « à sa place » le bon de livraison pour aller plus vite. Votre réponse ?",opts:["Je refuse poliment : la signature, c'est la sienne.","Je signe : il a l'air honnête.","Je signe avec le nom d'une star, pour rigoler.","Je signe avec une croix : ça fait mystérieux."],good:[0]},
 {id:"reserve",theme:"Réserves · réponses multiples",type:"multi",text:"Une réserve doit être notée sur le bon de livraison. Quelles informations sont utiles ?",opts:["La nature du problème constaté.","L'heure et le lieu.","Une blague pour détendre le réceptionnaire.","Le nombre de colis concernés."],good:[0,1,3]}
 ];
-const state={profile:null,photo:"",questions:[],answers:{},index:0};
+ const state={profile:null,photo:"",questions:[],answers:{},index:0};
 let loadingTimer=null;
 function show(id){["step-profile","step-quiz","loading","report"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"});}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
@@ -139,10 +150,11 @@ function isGood(q){const a=state.answers[q.id];if(q.type==="multi")return Array.
 $("back").addEventListener("click",()=>{if(state.index>0){state.index--;renderQuestion();}});
 $("next").addEventListener("click",()=>{const q=state.questions[state.index];if(!hasAnswer(q)){alert("La commission réclame une réponse avant de poursuivre.");return;}if(state.index<state.questions.length-1){state.index++;renderQuestion();}else runEvaluation();});
 function answerLog(){return state.questions.map(q=>{const a=state.answers[q.id];return{theme:q.theme,question:q.text,answer:q.type==="multi"?a.map(i=>q.opts[i]):q.opts[a],ok:isGood(q)};});}
+function put(id,value,fallback=""){$(id).textContent=typeof value==="string"&&value.trim()?value.trim():fallback;}
 function startLoading(){
- const msgs=["Traitement du test en cours…","Jean-Marc relit tes réponses en soupirant…"];
+ const msgs=["Dossier en cours de traitement…","L'équipe analyse le dossier…"];
  if(state.photo)msgs.push("Scan de la photo en cours…");
- msgs.push("Jean-Marc cherche une banane…","Rédaction du verdict…");
+ msgs.push("Contrôle des relevés de température…","Rédaction du verdict et du document…");
  let i=0;$("loading-text").textContent=msgs[0];
  const img=$("scan-img"),ph=$("scan-ph");
  if(state.photo){img.src=state.photo;img.classList.remove("hidden");ph.classList.add("hidden");}
@@ -151,13 +163,20 @@ function startLoading(){
  loadingTimer=setInterval(()=>{i=(i+1)%msgs.length;$("loading-text").textContent=msgs[i];},2600);
 }
 function stopLoading(){clearInterval(loadingTimer);loadingTimer=null;}
-function fallbackReport(err){return {texte:"Bon. Jean-Marc est parti chercher une banane, le verdict attendra son retour. Jeff, surveille la porte. Réessaie dans un instant, et ne touche pas à mon fauteuil. (Détail technique : "+err+")"};}
+function fallbackReport(err){return {texte:"Le dossier est resté bloqué au quai : l'équipe est en pause café et la machine est en dégivrage. Réessaie dans un instant, on remet le groupe en route. (Détail technique : "+err+")",documentType:"NOTIFICATION DE MISE EN ATTENTE ADMINISTRATIVE",documentObjet:"Dossier en attente pour cause de groupe froid administratif en dégivrage",documentCorps:"Article 1 — Le dossier est placé en attente technique.\n\nArticle 2 — Le candidat est prié de conserver ses documents et son calme.\n\nArticle 3 — La commission se réunira à nouveau dès la fin du dégivrage.",documentDecision:"DÉCISION PROVISOIRE : dossier ajourné, café autorisé."};}
 function render(data){
  stopLoading();
- const t=(data&&typeof data.texte==="string"&&data.texte.trim())?data.texte.trim():"Jean-Marc est parti chercher une banane.";
- $("report-text").textContent=t;
+ const p=state.profile||{name:""};
+ put("report-text",data.texte,"Le dossier est arrivé, mais la commission est partie déjeuner.");
  const rp=$("report-photo");
  if(state.photo){rp.src=state.photo;rp.classList.remove("hidden");}else{rp.removeAttribute("src");rp.classList.add("hidden");}
+ put("doc-title",data.documentType,"Document de la commission");
+ put("doc-number","ATC-"+new Date().getFullYear()+"-"+String(Math.floor(Math.random()*90000+10000)));
+ put("doc-person",p.name,"Candidat");
+ put("doc-subject",data.documentObjet,"Décision administrative");
+ put("doc-date",new Date().toLocaleDateString("fr-FR"));
+ put("doc-body",data.documentCorps,"Document non disponible.");
+ put("doc-final",data.documentDecision,"Décision de la commission.");
  show("report");
 }
 async function runEvaluation(){
