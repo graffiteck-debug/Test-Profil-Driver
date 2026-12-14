@@ -9,7 +9,7 @@
 :root{--navy:#102b46;--blue:#168acb;--ice:#f2f6fa;--line:#dce5ed;--ink:#182433}
 *{box-sizing:border-box}body{margin:0;background:var(--ice);color:var(--ink);font:15px/1.6 Inter,system-ui,Arial,sans-serif}
 header{background:var(--navy);color:white;padding:25px 18px}header>div,main,footer{max-width:900px;margin:auto}
-h1{font-size:clamp(24px,5vw,36px);line-height:1.15;margin:5px 0}h2{font-size:22px;color:var(--navy);margin:0 0 8px}h3{color:var(--navy);margin:0 0 8px}
+h1{font-size:clamp(24px,5vw,36px);line-height:1.15;margin:5px 0}h2{font-size:22px;color:var(--navy);margin:0 0 8px}
 .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#168acb}
 header .eyebrow{color:#7dd3fc}header p{margin:6px 0 0;color:#d4e2ef}
 main{padding:22px 14px 40px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 8px 28px #102b4610}
@@ -20,23 +20,27 @@ button:disabled{opacity:.5;cursor:wait}.secondary{background:#edf3f7;color:#243b
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
 .muted{color:#63778a;font-size:13px}.choice{display:flex;gap:11px;padding:13px;border:1px solid var(--line);border-radius:12px;background:white;cursor:pointer;align-items:flex-start}
 .choice:has(input:checked){border-color:var(--blue);background:#eff9ff}.choice input{margin-top:5px;accent-color:var(--blue)}
-.progress{height:8px;background:#e8eef3;border-radius:20px;overflow:hidden;margin:12px 0 20px}.progress span{display:block;height:100%;background:var(--blue);width:0}
+.progress{height:8px;background:#e8eef3;border-radius:20px;overflow:hidden;margin:12px 0 20px}.progress span{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
 .hidden{display:none!important}.actions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
-.report-section{margin-top:24px}.report-text{white-space:pre-line;line-height:1.8}
-.doc{background:#fff;border:2px solid #cbd5e1;border-radius:5px;padding:24px;margin-top:15px;color:#1e293b}
-.doc-head{text-align:center;border-bottom:2px solid #1e293b;padding-bottom:15px;margin-bottom:18px}.doc-head .brand{font-size:25px;font-weight:900;letter-spacing:.12em;color:#168acb}
-.doc-stamp{display:inline-block;border:3px solid #b91c1c;color:#b91c1c;padding:5px 10px;font-weight:900;transform:rotate(-2deg);margin:10px 0}
-.doc-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f1f5f9;padding:12px;margin:15px 0}
-.doc-meta div{font-size:13px}.doc-meta b{display:block;color:#475569}
-.signature{margin-top:30px;text-align:right;font-style:italic}
 .status{font-size:12px;color:#64748b;font-weight:700}
+.verdict-text{font-size:16px;line-height:1.85;white-space:normal;margin-top:6px}
+.report-photo{display:block;width:100%;max-width:280px;max-height:320px;object-fit:cover;border-radius:12px;border:3px solid #cbd5e1;margin:12px 0}
+.scanbox{position:relative;width:230px;height:270px;margin:20px auto 10px;border-radius:14px;overflow:hidden;background:#0b1f33;border:2px solid #168acb;box-shadow:0 0 24px #168acb55}
+.scanbox img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.scan-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#7dd3fc;font-weight:800;letter-spacing:.08em;font-size:13px;text-transform:uppercase}
+.scanbox::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#38bdf81a 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,#38bdf81a 0 1px,transparent 1px 14px);pointer-events:none}
+.scanline{position:absolute;left:0;right:0;top:0;height:4px;background:#38bdf8;box-shadow:0 0 16px 8px #38bdf899;animation:scan 1.8s ease-in-out infinite alternate;z-index:2}
+@keyframes scan{from{top:0}to{top:calc(100% - 4px)}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.scanline,.pulse{animation:none}}
 footer{text-align:center;color:#718096;font-size:12px;padding:10px 15px 30px}
-@media(max-width:560px){.card{padding:16px}.doc{padding:15px}.doc-meta{grid-template-columns:1fr}}
-@media print{body{background:white}.noprint,header,footer,#step-profile,#step-quiz,#loading{display:none!important}main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0}.doc{break-inside:avoid}}
+@media(max-width:560px){.card{padding:16px}}
+@media print{body{background:white}.noprint,header,footer,#step-profile,#step-quiz,#loading{display:none!important}main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0}}
 </style>
 </head>
 <body>
-<header><div><div class="eyebrow">Commission indépendante des situations de quai</div><h1>Auto-test des compétences – Chauffeur PL</h1><p>Sept questions, une délibération et un dossier personnalisé du service administratif.</p></div></header>
+<header><div><div class="eyebrow">Commission indépendante des situations de quai</div><h1>Auto-test des compétences – Chauffeur PL</h1><p>Sept questions tirées au hasard, et le verdict de Jean-Marc.</p></div></header>
 <main>
 <section id="step-profile" class="card">
  <div class="eyebrow">Étape 1 · Ouverture du dossier</div><h2>Quelques renseignements avant délibération</h2>
@@ -45,64 +49,132 @@ footer{text-align:center;color:#718096;font-size:12px;padding:10px 15px 30px}
   <label class="field" style="grid-column:1/-1">Nom ou pseudonyme<input id="name" type="text" maxlength="60" required placeholder="Ex. Robert"></label>
   <label class="field">Expérience en transport PL (années)<input id="experience" type="number" min="0" max="60" value="5" required></label>
   <label class="field">Secteur habituel<select id="sector"><option>05 — Hautes-Alpes</option><option>04 — Alpes-de-Haute-Provence</option><option>Mixte 04 / 05</option><option>Autre secteur</option></select></label>
-  <div style="grid-column:1/-1"><label class="field" for="photo">Photographie facultative</label><input id="photo" type="file" accept="image/*" style="margin-top:8px"><img id="preview" alt="Aperçu de la photo" class="hidden" style="width:110px;max-height:130px;object-fit:cover;border-radius:10px;margin-top:10px"><p class="muted">La photo peut seulement apporter des observations visibles (tenue, accessoires, décor). Elle ne sert pas à déduire les compétences, la personnalité, l'âge, le genre ou la santé.</p></div>
+  <div style="grid-column:1/-1"><label class="field" for="photo">Photographie facultative</label><input id="photo" type="file" accept="image/*" style="margin-top:8px"><img id="preview" alt="Aperçu de la photo" class="hidden" style="width:110px;max-height:130px;object-fit:cover;border-radius:10px;margin-top:10px"><p class="muted">La photo sert uniquement à des observations visibles (tenue, accessoires, décor). Rien n'est déduit sur la personne.</p></div>
   <div style="grid-column:1/-1;text-align:right"><button type="submit">Commencer le questionnaire →</button></div>
  </form>
 </section>
 <section id="step-quiz" class="card hidden">
- <div class="eyebrow">Étape 2 · Questionnaire</div><div class="status">Question <span id="qnum">1</span> sur 7</div><div class="progress"><span id="progress"></span></div>
+ <div class="eyebrow">Étape 2 · Questionnaire</div><div class="status">Question <span id="qnum">1</span> sur <span id="qtotal">7</span></div><div class="progress"><span id="progress"></span></div>
  <div class="eyebrow" id="theme"></div><h2 id="question"></h2><p class="muted" id="instruction"></p><div id="options" class="grid"></div>
  <div class="actions"><button id="back" class="secondary">← Précédent</button><button id="next">Valider →</button></div>
 </section>
-<section id="loading" class="card hidden" style="text-align:center"><div class="eyebrow">Service des délibérations</div><h2>Le dossier passe en commission…</h2><p class="muted" id="loading-text">Lecture croisée des réponses et des éléments visuels.</p></section>
+<section id="loading" class="card hidden" style="text-align:center">
+ <div class="eyebrow pulse">Traitement du test en cours</div>
+ <h2>Jean-Marc examine le dossier…</h2>
+ <div class="scanbox"><img id="scan-img" alt="Photo en cours de scan" class="hidden"><div id="scan-ph" class="scan-ph">Analyse des réponses</div><div class="scanline"></div></div>
+ <p class="muted" id="loading-text">Traitement du test en cours…</p>
+</section>
 <section id="report" class="hidden">
  <div class="card">
-  <div class="eyebrow">Auto-test des compétences · Rapport de commission</div><h2 id="report-title">Rapport personnalisé</h2><p class="muted" id="report-meta"></p>
-  <div class="report-section"><div class="eyebrow">01 · Profil général</div><h3 id="nickname"></h3><div id="profile-text" class="report-text"></div></div>
-  <div class="report-section"><div class="eyebrow">02 · Synthèse des réponses</div><div id="global-analysis" class="report-text"></div></div>
-  <div class="report-section"><div class="eyebrow">03 · Observations de la photographie</div><div id="photo-observations" class="report-text muted"></div></div>
-  <div class="report-section"><div class="eyebrow">04 · Décision de la commission</div><h3 id="decision"></h3><div id="decision-reason" class="report-text"></div></div>
-  <div class="report-section"><div class="eyebrow">05 · Document administratif attribué</div><div class="doc">
-   <div class="doc-head"><div class="brand">A.T.C. / COMMISSION DU QUAI</div><div class="muted">Bureau des situations professionnelles approximativement maîtrisées</div><div id="doc-stamp" class="doc-stamp">DOCUMENT FICTIF</div><h2 id="doc-title"></h2></div>
-   <div class="doc-meta"><div><b>Référence du dossier</b><span id="doc-number"></span></div><div><b>Personne concernée</b><span id="doc-person"></span></div><div><b>Objet</b><span id="doc-subject"></span></div><div><b>Date de délibération</b><span id="doc-date"></span></div></div>
-   <div id="doc-body" class="report-text"></div>
-   <div class="signature"><div id="doc-final"></div><br>La commission fictive des affaires de quai<br><b>Le secrétariat général des rolls</b></div>
-  </div></div>
-  <div class="report-section"><div class="eyebrow">06 · Verdict final</div><h3 id="final-verdict"></h3><div id="final-comment" class="report-text"></div></div>
-  <p class="muted" style="border-top:1px solid var(--line);padding-top:15px;margin-top:25px">Document entièrement fictif, destiné au divertissement entre collègues. Il ne constitue ni une évaluation réelle, ni un document officiel, ni une décision d'embauche, de licenciement, de santé ou d'ouverture de droits.</p>
+  <div class="eyebrow">Commission du quai</div><h2>Le verdict de Jean-Marc</h2>
+  <img id="report-photo" alt="Photo du dossier" class="report-photo hidden">
+  <div id="report-text" class="verdict-text"></div>
+  <p class="muted" style="border-top:1px solid var(--line);padding-top:15px;margin-top:25px">Texte entièrement fictif, destiné au divertissement entre collègues. Il ne constitue ni une évaluation réelle, ni un document officiel.</p>
  </div>
- <div class="actions noprint"><button id="restart" class="secondary">Nouveau dossier</button><button id="print">Imprimer le dossier complet</button></div>
+ <div class="actions noprint"><button id="restart" class="secondary">Nouveau dossier</button><button id="print">Imprimer le verdict</button></div>
 </section>
 </main><footer>Auto-test des compétences – Chauffeur PL · Service des situations de quai · 04 / 05</footer>
 <script>
 "use strict";
-const WORKER_URL="/api/analyse"; 
+const WORKER_URL="/api/analyse";
+const QUIZ_SIZE=7;
 const $=id=>document.getElementById(id);
-const questions=[
-{id:"cold",theme:"Chaîne du froid",type:"single",text:"À la livraison, vous constatez un écart de température par rapport à la consigne. Quelle est votre première réaction ?",opts:["Je signale l'écart et applique la procédure de traçabilité.","Je livre rapidement : le quai est déjà en retard.","Je modifie la valeur pour éviter un débat administratif.","Je demande au client de décider à ma place."]},
-{id:"client",theme:"Imprévu chez le client",type:"single",text:"Vous arrivez chez un client, mais personne n'est disponible pour réceptionner la marchandise. Que faites-vous ?",opts:["Je contacte l'exploitation et attends les consignes adaptées.","Je dépose la marchandise dans un endroit qui me paraît pratique.","Je repars sans prévenir : le silence vaut validation.","Je demande à un passant de signer."]},
-{id:"safety",theme:"Sécurité",type:"boolean",text:"Même lorsque la tournée est en retard, les règles de sécurité et les consignes de livraison restent prioritaires.",opts:["Oui","Non"]},
-{id:"documents",theme:"Documents et traçabilité",type:"single",text:"Avant de quitter le site après une livraison, quel réflexe est le plus professionnel ?",opts:["Vérifier les documents et faire confirmer les réserves éventuelles.","Partir dès que les palettes ont quitté le hayon.","Laisser les documents dans la cabine du client.","Compter sur la mémoire collective."]},
-{id:"colleague",theme:"Esprit d'équipe",type:"boolean",text:"Si un collègue signale un risque sur une zone de livraison, il est préférable de le prendre en compte avant de poursuivre.",opts:["Oui","Non"]},
-{id:"relations",theme:"Relation client",type:"single",text:"Un réceptionnaire vous parle sèchement alors que vous avez respecté la procédure. Quelle attitude adoptez-vous ?",opts:["Je reste calme, factuel et je sollicite l'exploitation si nécessaire.","Je hausse le ton pour rétablir l'ordre naturel des choses.","Je refuse toute discussion et je repars.","Je promets une solution que je ne suis pas autorisé à prendre."]},
-{id:"tour",theme:"Organisation de tournée · réponses multiples",type:"multi",text:"Une livraison prend du retard et plusieurs difficultés se présentent. Quels réflexes sont pertinents ?",opts:["Informer l'exploitation de la situation.","Respecter les règles de sécurité et de température.","Improviser une modification de livraison sans accord.","Garder une trace des incidents et des réserves."]}
+const YN=["Oui","Non"];
+// good = indices (dans opts) des bonnes réponses
+const BANK=[
+{id:"cold",theme:"Chaîne du froid",type:"single",text:"À la livraison, vous constatez un écart de température par rapport à la consigne. Quelle est votre première réaction ?",opts:["Je signale l'écart et applique la procédure de traçabilité.","Je livre rapidement : le quai est déjà en retard.","Je modifie la valeur pour éviter un débat administratif.","Je demande au client de décider à ma place."],good:[0]},
+{id:"client",theme:"Imprévu chez le client",type:"single",text:"Vous arrivez chez un client, mais personne n'est disponible pour réceptionner la marchandise. Que faites-vous ?",opts:["Je contacte l'exploitation et attends les consignes adaptées.","Je dépose la marchandise dans un endroit qui me paraît pratique.","Je repars sans prévenir : le silence vaut validation.","Je demande à un passant de signer."],good:[0]},
+{id:"safety",theme:"Sécurité",type:"boolean",text:"Même lorsque la tournée est en retard, les règles de sécurité et les consignes de livraison restent prioritaires.",opts:YN,good:[0]},
+{id:"documents",theme:"Documents et traçabilité",type:"single",text:"Avant de quitter le site après une livraison, quel réflexe est le plus professionnel ?",opts:["Vérifier les documents et faire confirmer les réserves éventuelles.","Partir dès que les palettes ont quitté le hayon.","Laisser les documents dans la cabine du client.","Compter sur la mémoire collective."],good:[0]},
+{id:"colleague",theme:"Esprit d'équipe",type:"boolean",text:"Si un collègue signale un risque sur une zone de livraison, il est préférable de le prendre en compte avant de poursuivre.",opts:YN,good:[0]},
+{id:"relations",theme:"Relation client",type:"single",text:"Un réceptionnaire vous parle sèchement alors que vous avez respecté la procédure. Quelle attitude adoptez-vous ?",opts:["Je reste calme, factuel et je sollicite l'exploitation si nécessaire.","Je hausse le ton pour rétablir l'ordre naturel des choses.","Je refuse toute discussion et je repars.","Je promets une solution que je ne suis pas autorisé à prendre."],good:[0]},
+{id:"tour",theme:"Organisation de tournée · réponses multiples",type:"multi",text:"Une livraison prend du retard et plusieurs difficultés se présentent. Quels réflexes sont pertinents ?",opts:["Informer l'exploitation de la situation.","Respecter les règles de sécurité et de température.","Improviser une modification de livraison sans accord.","Garder une trace des incidents et des réserves."],good:[0,1,3]},
+{id:"hayon",theme:"Matériel",type:"single",text:"Le hayon est abîmé et la livraison est urgente. Que faites-vous ?",opts:["Je ne l'utilise pas, je préviens l'exploitation et je cherche une solution sûre.","Je tente quand même : il tient avec de l'optimisme.","Je demande au client de tenir la plaque pendant que je monte.","Je ferme les yeux, c'est plus facile."],good:[0]},
+{id:"neige",theme:"Météo en montagne",type:"single",text:"Il neige fort sur le col et la tournée est en retard. Quelle décision prenez-vous ?",opts:["J'adapte ma conduite et je préviens l'exploitation et les clients du retard.","J'accélère pour rattraper : la neige comprendra.","Je coupe par un chemin inconnu qui a l'air praticable.","Je me gare au bord du col et j'attends le printemps."],good:[0]},
+{id:"transpalette",theme:"Manutention",type:"boolean",text:"Un transpalette chargé se manie comme un caddie de supermarché : on peut prendre les virages à fond.",opts:YN,good:[1]},
+{id:"groupe",theme:"Groupe froid",type:"boolean",text:"Quand le groupe froid fait un bruit inhabituel, on le signale plutôt que d'espérer qu'il se calme tout seul.",opts:YN,good:[0]},
+{id:"palette",theme:"Marchandise abîmée",type:"single",text:"Une palette est endommagée à la livraison. Quel est votre réflexe ?",opts:["Je photographie, je note la réserve sur le document et j'informe l'exploitation.","Je la repose discrètement en bas de la pile.","Je la remplace par une palette du voisin.","Je la livre avec un grand sourire : ça cache tout."],good:[0]},
+{id:"conduite",theme:"Temps de conduite",type:"single",text:"Vous approchez de la limite de temps de conduite et il reste trois arrêts. Que faites-vous ?",opts:["Je prévois ma pause, je préviens l'exploitation et je respecte la réglementation.","Je roule jusqu'à ce que le chrono devienne un détail.","Je débranche le chrono : c'est lui le problème.","Je confie le volant à un collègue qui n'est pas là."],good:[0]},
+{id:"avance",theme:"Arrivée en avance · réponses multiples",type:"multi",text:"Vous arrivez en avance chez un client encore fermé. Quels réflexes sont pertinents ?",opts:["Contacter l'exploitation pour savoir quoi faire.","Me garer sans gêner l'accès, en sécurité.","Livrer à un voisin qui passait par là.","Surveiller la température de la marchandise pendant l'attente."],good:[0,1,3]},
+{id:"chargement",theme:"Chargement",type:"single",text:"Au chargement, vous remarquez des colis mal calés. Que faites-vous ?",opts:["Je le signale et je cale correctement avant de partir.","Je roule doucement : ils s'habitueront.","Je les cale avec ma veste.","J'attends qu'ils tombent pour comprendre."],good:[0]},
+{id:"entraide",theme:"Entraide",type:"boolean",text:"Un collègue est en difficulté sur le quai : on lui donne un coup de main si la sécurité le permet.",opts:YN,good:[0]},
+{id:"signature",theme:"Signature",type:"single",text:"Un client vous demande de signer « à sa place » le bon de livraison pour aller plus vite. Votre réponse ?",opts:["Je refuse poliment : la signature, c'est la sienne.","Je signe : il a l'air honnête.","Je signe avec le nom d'une star, pour rigoler.","Je signe avec une croix : ça fait mystérieux."],good:[0]},
+{id:"reserve",theme:"Réserves · réponses multiples",type:"multi",text:"Une réserve doit être notée sur le bon de livraison. Quelles informations sont utiles ?",opts:["La nature du problème constaté.","L'heure et le lieu.","Une blague pour détendre le réceptionnaire.","Le nombre de colis concernés."],good:[0,1,3]}
 ];
 const state={profile:null,photo:"",questions:[],answers:{},index:0};
+let loadingTimer=null;
 function show(id){["step-profile","step-quiz","loading","report"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"});}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function pickQuestions(){
+ return shuffle(BANK).slice(0,QUIZ_SIZE).map(q=>({...q,order:q.type==="boolean"?q.opts.map((_,i)=>i):shuffle(q.opts.map((_,i)=>i))}));
+}
 function compress(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,768/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.76));};img.onerror=reject;img.src=url;});}
 $("photo").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Choisissez une image.");return;}try{state.photo=await compress(f);$("preview").src=state.photo;$("preview").classList.remove("hidden");}catch{alert("Impossible de lire cette image.");}});
-$("profile-form").addEventListener("submit",e=>{e.preventDefault();state.profile={name:$("name").value.trim(),experience:Number($("experience").value),sector:$("sector").value};state.questions=shuffle(questions);state.answers={};state.index=0;renderQuestion();show("step-quiz");});
-function renderQuestion(){const q=state.questions[state.index],a=state.answers[q.id];$("qnum").textContent=state.index+1;$("progress").style.width=((state.index+1)/7*100)+"%";$("theme").textContent=q.theme;$("question").textContent=q.text;$("instruction").textContent=q.type==="multi"?"Plusieurs réponses possibles.":"Une seule réponse.";const box=$("options");box.replaceChildren();q.opts.forEach((v,i)=>{const label=document.createElement("label");label.className="choice";const input=document.createElement("input");input.type=q.type==="multi"?"checkbox":"radio";input.name=q.id;input.checked=q.type==="multi"?(Array.isArray(a)&&a.includes(i)):a===i;const text=document.createElement("span");text.textContent=v;label.append(input,text);input.addEventListener("change",()=>{if(q.type==="multi")state.answers[q.id]=[...box.querySelectorAll("input:checked")].map((x)=>[...box.querySelectorAll("input")].indexOf(x));else state.answers[q.id]=i;});box.append(label);});$("back").disabled=state.index===0;$("back").style.opacity=state.index===0?".35":"1";$("next").textContent=state.index===6?"Transmettre à la commission":"Valider →";}
+$("profile-form").addEventListener("submit",e=>{e.preventDefault();state.profile={name:$("name").value.trim(),experience:Number($("experience").value),sector:$("sector").value};state.questions=pickQuestions();state.answers={};state.index=0;renderQuestion();show("step-quiz");});
+function renderQuestion(){
+ const q=state.questions[state.index],a=state.answers[q.id],total=state.questions.length;
+ $("qnum").textContent=state.index+1;$("qtotal").textContent=total;
+ $("progress").style.width=((state.index+1)/total*100)+"%";
+ $("theme").textContent=q.theme;$("question").textContent=q.text;
+ $("instruction").textContent=q.type==="multi"?"Plusieurs réponses possibles.":"Une seule réponse.";
+ const box=$("options");box.replaceChildren();
+ q.order.forEach(oi=>{
+  const label=document.createElement("label");label.className="choice";
+  const input=document.createElement("input");
+  input.type=q.type==="multi"?"checkbox":"radio";input.name=q.id;input.dataset.oi=oi;
+  input.checked=q.type==="multi"?(Array.isArray(a)&&a.includes(oi)):a===oi;
+  const text=document.createElement("span");text.textContent=q.opts[oi];
+  label.append(input,text);
+  input.addEventListener("change",()=>{
+   if(q.type==="multi")state.answers[q.id]=[...box.querySelectorAll("input:checked")].map(x=>Number(x.dataset.oi));
+   else state.answers[q.id]=oi;
+  });
+  box.append(label);
+ });
+ $("back").disabled=state.index===0;$("back").style.opacity=state.index===0?".35":"1";
+ $("next").textContent=state.index===total-1?"Transmettre à la commission":"Valider →";
+}
 function hasAnswer(q){const a=state.answers[q.id];return q.type==="multi"?Array.isArray(a)&&a.length>0:Number.isInteger(a);}
+function isGood(q){const a=state.answers[q.id];if(q.type==="multi")return Array.isArray(a)&&a.length===q.good.length&&q.good.every(g=>a.includes(g));return q.good.includes(a);}
 $("back").addEventListener("click",()=>{if(state.index>0){state.index--;renderQuestion();}});
-$("next").addEventListener("click",()=>{const q=state.questions[state.index];if(!hasAnswer(q)){alert("La commission réclame une réponse avant de poursuivre.");return;}if(state.index<6){state.index++;renderQuestion();}else runEvaluation();});
-function answerLog(){return state.questions.map(q=>({theme:q.theme,question:q.text,answer:q.type==="multi"?state.answers[q.id].map(i=>q.opts[i]):q.opts[state.answers[q.id]]}));}
-function put(id,value,fallback=""){ $(id).textContent=typeof value==="string"&&value.trim()?value:fallback;}
-function fallbackReport(err){const p=state.profile;return {nickname:"Le candidat en instance de tamponnage",profil:"Le dossier de "+p.name+" présente un mélange intéressant de bonne volonté, de contraintes de tournée et de négociations plus ou moins cordiales avec l'administration du quai. L'expérience déclarée de "+p.experience+" an(s) est prise en compte, sans permettre à elle seule de conclure à une maîtrise universelle du transpalette.",analyse:"La commission a bien reçu les réponses, mais le service de rédaction automatique est momentanément indisponible. Le présent dossier de secours ne prétend donc pas analyser les réponses en profondeur. Le secrétariat recommande de renouveler la délibération après rétablissement du service IA.",observationsPhoto:state.photo?"La photo a été transmise, mais aucune observation visuelle n'a pu être générée.":"Aucune photographie n'a été jointe au dossier.",decision:"DÉLIBÉRATION AJOURNÉE",motif:"Le jury demande un nouvel examen du dossier lorsque le service de rédaction sera de retour.",documentType:"NOTIFICATION DE MISE EN ATTENTE ADMINISTRATIVE",documentObjet:"Mise en attente du dossier pour cause de serveur en pause café",documentCorps:"Article 1 — Le dossier est déclaré recevable sous réserve de disponibilité du service informatique.\n\nArticle 2 — Le candidat est prié de conserver ses documents, son calme et une distance réglementaire avec les rolls récalcitrants.\n\nArticle 3 — La commission se réunira à nouveau dès que le serveur aura terminé sa pause.",documentDecision:"DÉCISION PROVISOIRE : dossier ajourné, café autorisé.",verdict:"Le dossier est en attente, mais le café est validé.",conclusion:"Erreur technique : "+err};}
-function render(data){const p=state.profile;put("report-title","Dossier personnalisé de "+p.name);put("report-meta","Expérience déclarée : "+p.experience+" an(s) · Secteur : "+p.sector+" · "+new Date().toLocaleDateString("fr-FR"));put("nickname",data.nickname,"Profil du candidat");put("profile-text",data.profil,"Portrait non disponible.");put("global-analysis",data.analyse,"Analyse globale non disponible.");put("photo-observations",data.observationsPhoto,"Aucune observation visuelle.");put("decision",data.decision,"Décision de la commission");put("decision-reason",data.motif,"Motif non communiqué.");put("doc-stamp",data.documentType||"DOCUMENT FICTIF");put("doc-title",data.documentType||"Document de la commission");put("doc-number","ATC-"+new Date().getFullYear()+"-"+String(Math.floor(Math.random()*90000+10000)));put("doc-person",p.name);put("doc-subject",data.documentObjet||"Décision administrative fictive");put("doc-date",new Date().toLocaleDateString("fr-FR"));put("doc-body",data.documentCorps,"Document non disponible.");put("doc-final",data.documentDecision,"Décision fictive.");put("final-verdict",data.verdict,"Verdict de la commission");put("final-comment",data.conclusion,"Fin du rapport.");show("report");}
-async function runEvaluation(){show("loading");$("loading-text").textContent="Croisement des sept réponses et rédaction du dossier personnalisé…";const payload={driver:state.profile,answers:answerLog(),photo:state.photo||""};try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timer);}const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{throw new Error("Réponse serveur illisible : "+raw.slice(0,160));}if(!response.ok||data.error)throw new Error(data.error||("HTTP "+response.status));$("connection")?.classList?.add("connected");render(data);}catch(err){render(fallbackReport(err.message||"Service IA indisponible."));}}
-$("restart").addEventListener("click",()=>{ $("profile-form").reset();$("preview").classList.add("hidden");state.profile=null;state.photo="";state.answers={};state.questions=[];state.index=0;show("step-profile");});
+$("next").addEventListener("click",()=>{const q=state.questions[state.index];if(!hasAnswer(q)){alert("La commission réclame une réponse avant de poursuivre.");return;}if(state.index<state.questions.length-1){state.index++;renderQuestion();}else runEvaluation();});
+function answerLog(){return state.questions.map(q=>{const a=state.answers[q.id];return{theme:q.theme,question:q.text,answer:q.type==="multi"?a.map(i=>q.opts[i]):q.opts[a],ok:isGood(q)};});}
+function startLoading(){
+ const msgs=["Traitement du test en cours…","Jean-Marc relit tes réponses en soupirant…"];
+ if(state.photo)msgs.push("Scan de la photo en cours…");
+ msgs.push("Jean-Marc cherche une banane…","Rédaction du verdict…");
+ let i=0;$("loading-text").textContent=msgs[0];
+ const img=$("scan-img"),ph=$("scan-ph");
+ if(state.photo){img.src=state.photo;img.classList.remove("hidden");ph.classList.add("hidden");}
+ else{img.removeAttribute("src");img.classList.add("hidden");ph.classList.remove("hidden");}
+ clearInterval(loadingTimer);
+ loadingTimer=setInterval(()=>{i=(i+1)%msgs.length;$("loading-text").textContent=msgs[i];},2600);
+}
+function stopLoading(){clearInterval(loadingTimer);loadingTimer=null;}
+function fallbackReport(err){return {texte:"Bon. Jean-Marc est parti chercher une banane, le verdict attendra son retour. Jeff, surveille la porte. Réessaie dans un instant, et ne touche pas à mon fauteuil. (Détail technique : "+err+")"};}
+function render(data){
+ stopLoading();
+ const t=(data&&typeof data.texte==="string"&&data.texte.trim())?data.texte.trim():"Jean-Marc est parti chercher une banane.";
+ $("report-text").textContent=t;
+ const rp=$("report-photo");
+ if(state.photo){rp.src=state.photo;rp.classList.remove("hidden");}else{rp.removeAttribute("src");rp.classList.add("hidden");}
+ show("report");
+}
+async function runEvaluation(){
+ show("loading");startLoading();
+ const payload={driver:state.profile,answers:answerLog(),photo:state.photo||""};
+ try{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+  let response;
+  try{response=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});}
+  finally{clearTimeout(timer);}
+  const raw=await response.text();
+  let data;try{data=JSON.parse(raw);}catch{throw new Error("Réponse serveur illisible : "+raw.slice(0,160));}
+  if(!response.ok||data.error)throw new Error(data.error||("HTTP "+response.status));
+  render(data);
+ }catch(err){render(fallbackReport(err.message||"Service IA indisponible."));}
+}
+$("restart").addEventListener("click",()=>{$("profile-form").reset();$("preview").classList.add("hidden");state.profile=null;state.photo="";state.answers={};state.questions=[];state.index=0;show("step-profile");});
 $("print").addEventListener("click",()=>window.print());
 </script>
 </body></html>
