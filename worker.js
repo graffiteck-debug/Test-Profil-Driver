@@ -79,11 +79,11 @@ IMPORTANT : réponds UNIQUEMENT par un objet JSON valide avec les clés nickname
   try{
    let result;
    try{
-    result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:3000,temperature:0.75});
+    result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:3000,temperature:0.4});
    }catch(error){
     if(String(error?.message||error).toLowerCase().includes("agree")){
      await env.AI.run(MODEL,{prompt:"agree"});
-     result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:3000,temperature:0.75});
+     result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:3000,temperature:0.4});
     }else throw error;
    }
    const raw=result?.response??result?.result??"";
