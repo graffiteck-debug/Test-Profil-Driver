@@ -69,7 +69,8 @@ EXPÉRIENCE DÉCLARÉE : ${Number(driver.experience||0)} année(s)
 SECTEUR : ${String(driver.sector||"Non précisé")}
 RÉPONSES AUX SEPT QUESTIONS (à croiser globalement) :
 ${JSON.stringify(answers,null,2)}
-Rédige le rapport complet et le document fictif personnalisé.`;
+Rédige le rapport complet et le document fictif personnalisé.
+IMPORTANT : réponds UNIQUEMENT par un objet JSON valide avec les clés nickname, profil, analyse, observationsPhoto, decision, motif, documentType, documentObjet, documentCorps, documentDecision, verdict, conclusion. Toutes les valeurs sont des chaînes. Ton premier caractère doit être { et ton dernier }. Aucun texte avant ou après.`;
   let content=userText;
   if(photo){
    const match=photo.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
