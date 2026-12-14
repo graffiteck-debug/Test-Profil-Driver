@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b46">
-<title>JM-TON-QL</title>
+<title>Test Profil Driver — Auto-test Chauffeur PL</title>
 <style>
 :root{--navy:#102b46;--blue:#168acb;--ice:#f2f6fa;--line:#dce5ed;--ink:#182433}
 *{box-sizing:border-box}body{margin:0;background:var(--ice);color:var(--ink);font:15px/1.6 Inter,system-ui,Arial,sans-serif}
@@ -46,16 +46,17 @@ footer{text-align:center;color:#718096;font-size:12px;padding:10px 15px 30px}
 </style>
 </head>
 <body>
-<header><div><div class="eyebrow">Autotests interactifs immédiats & anonymes</div><h1>Auto-test des compétences – Chauffeur PL</h1><p>Je Me Teste Ou Non ? — Questions</p></div></header>
+<header><div><div class="eyebrow">TPD · Auto-test Chauffeur PL</div><h1>Test Profil Driver</h1><p>Face à toi-même, pas à ton boss !</p></div></header>
 <main>
 <section id="step-profile" class="card">
  <div class="eyebrow">Étape 1 · Ouverture du dossier</div><h2>Quelques renseignements avant délibération</h2>
  <p class="muted">La commission a besoin d'un minimum d'informations pour éviter de confondre le candidat avec le transpalette.</p>
  <form id="profile-form" class="grid">
-  <label class="field" style="grid-column:1/-1">Nom ou pseudonyme<input id="name" type="text" maxlength="60" required placeholder="Ex. Robert"></label>
-  <label class="field">Expérience en transport PL (années)<input id="experience" type="number" min="0" max="60" value="5" required></label>
+  <label class="field" style="grid-column:1/-1">Prénom ou pseudonyme<input id="name" type="text" maxlength="60" required placeholder="Ex. Robert"></label>
+  <label class="field">Âge<input id="age" type="number" min="18" max="99" placeholder="Ex. 42" required></label>
+  <label class="field">Années d’expérience en livraison<input id="experience" type="number" min="0" max="60" value="5" required></label>
   <label class="field">Secteur habituel<select id="sector"><option>05 — Hautes-Alpes</option><option>04 — Alpes-de-Haute-Provence</option><option>Mixte 04 / 05</option><option>Autre secteur</option></select></label>
-  <div style="grid-column:1/-1"><label class="field" for="photo">Photographie facultative</label><input id="photo" type="file" accept="image/*" style="margin-top:8px"><img id="preview" alt="Aperçu de la photo" class="hidden" style="width:110px;max-height:130px;object-fit:cover;border-radius:10px;margin-top:10px"><p class="muted">La photo sert uniquement à des observations visibles (tenue, accessoires, décor). Rien n'est déduit sur la personne.</p></div>
+  <div style="grid-column:1/-1"><label class="field" for="photo">Photographie facultative</label><input id="photo" type="file" accept="image/*" style="margin-top:8px"><img id="preview" alt="Aperçu de la photo" class="hidden" style="width:110px;max-height:130px;object-fit:cover;border-radius:10px;margin-top:10px"><p class="muted">La photo sert à relever des détails visibles pour personnaliser le récit (objets, tenue, accessoires, décor). Les compétences sont tirées des réponses au questionnaire, jamais de l’apparence.</p></div>
   <div style="grid-column:1/-1;text-align:right"><button type="submit">Commencer le questionnaire →</button></div>
  </form>
 </section>
@@ -121,7 +122,7 @@ function pickQuestions(){
 }
 function compress(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,768/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.76));};img.onerror=reject;img.src=url;});}
 $("photo").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Choisissez une image.");return;}try{state.photo=await compress(f);$("preview").src=state.photo;$("preview").classList.remove("hidden");}catch{alert("Impossible de lire cette image.");}});
-$("profile-form").addEventListener("submit",e=>{e.preventDefault();state.profile={name:$("name").value.trim(),experience:Number($("experience").value),sector:$("sector").value};state.questions=pickQuestions();state.answers={};state.index=0;renderQuestion();show("step-quiz");});
+$("profile-form").addEventListener("submit",e=>{e.preventDefault();state.profile={name:$("name").value.trim(),age:Number($("age").value),experience:Number($("experience").value),sector:$("sector").value};state.questions=pickQuestions();state.answers={};state.index=0;renderQuestion();show("step-quiz");});
 function renderQuestion(){
  const q=state.questions[state.index],a=state.answers[q.id],total=state.questions.length;
  $("qnum").textContent=state.index+1;$("qtotal").textContent=total;
