@@ -18,6 +18,21 @@ const SCHEMA = {
   properties: Object.fromEntries(FIELDS.map(k => [k, { type: "string" }])),
   required: FIELDS
 };
+const QUESTION_SCHEMA = {
+  type:"object",
+  properties:{questions:{type:"array",items:{type:"object",properties:{
+    theme:{type:"string"},type:{type:"string",enum:["single","multi","boolean"]},
+    text:{type:"string"},opts:{type:"array",items:{type:"string"}},
+    good:{type:"array",items:{type:"integer"}}
+  },required:["theme","type","text","opts","good"]}}},
+  required:["questions"]
+};
+const QUESTION_PROMPT = `Tu es concepteur d'un questionnaire professionnel pour conducteurs poids lourds en livraison de produits frais et surgelés, notamment en montagne dans les départements 04 et 05.
+Génère exactement 7 questions différentes à chaque appel. Choisis toi-même au hasard 7 thèmes distincts parmi : chaîne du froid, contrôle des températures, sécurité, hayon, transpalette, arrimage, chargement, palettes abîmées, traçabilité, bons de livraison, réserves, relation client, imprévus, organisation de tournée, conduite en montagne, neige, temps de conduite et de repos, tachygraphe, groupe froid, hygiène, communication avec l'exploitation, entraide, gestion des retards, accès difficiles, livraison en station.
+Varie les formats : single (une bonne réponse), multi (plusieurs bonnes réponses) et boolean (deux options exactement : "Oui" et "Non"). Mélange connaissances concrètes et mises en situation. Évite les formulations répétitives et les questions trop évidentes. Les mauvaises réponses peuvent être légèrement absurdes mais ne doivent jamais encourager une pratique dangereuse.
+Pour chaque question, fournis 3 ou 4 propositions (sauf boolean : exactement 2). good contient les indices à partir de zéro des réponses correctes dans opts. single et boolean ont exactement un indice correct ; multi en a 2 ou 3. Les réponses correctes doivent être objectivement défendables selon les règles de sécurité et les bonnes pratiques professionnelles.
+Utilise le français clair, un ton vivant, avec quelques clins d'œil au transport frigorifique et aux routes du 04/05, sans inventer de réglementation. Ne mentionne aucune information personnelle du candidat.
+Réponds uniquement en JSON avec une propriété questions contenant exactement 7 objets ayant les clés theme, type, text, opts, good.`;
 
 const PHOTO_PROMPT = `Décris uniquement ce qui est objectivement visible sur cette image : nombre de personnes ou d’animaux, objets, véhicule, vêtements, accessoires, éléments du décor, posture générale et expression visible si elle est clairement observable.
 N’infère jamais l’âge, le genre, l’origine, la santé, le handicap, la personnalité, le caractère, les compétences professionnelles ou l’aptitude au travail d’une personne. Ne fais aucune supposition sur ce qui n’est pas visible. Si l’image est floue ou ambiguë, dis-le simplement.
@@ -102,6 +117,28 @@ async function aiRun(env,model,input){
   }
 }
 
+async function generateQuestions(env){
+  const input={messages:[{role:"system",content:QUESTION_PROMPT},{role:"user",content:"Compose un questionnaire inédit de sept questions sur sept thèmes distincts."}],max_tokens:2400,temperature:1.0,response_format:{type:"json_schema",json_schema:QUESTION_SCHEMA}};
+  let result=await aiRun(env,TEXT_MODEL,input),raw=result?.response??result?.result??"";
+  let parsed=(raw&&typeof raw==="object")?raw:extractObject(raw);
+  if(!parsed||!Array.isArray(parsed.questions)||parsed.questions.length!==7){
+    delete input.response_format;
+    result=await aiRun(env,TEXT_MODEL,input);raw=result?.response??result?.result??"";
+    parsed=(raw&&typeof raw==="object")?raw:extractObject(raw);
+  }
+  if(!parsed||!Array.isArray(parsed.questions)||parsed.questions.length!==7)throw new Error("Le modèle n'a pas fourni sept questions valides.");
+  const questions=parsed.questions.map((q,i)=>{
+    const type=String(q?.type||""),opts=Array.isArray(q?.opts)?q.opts.map(x=>String(x).trim()):[],good=Array.isArray(q?.good)?q.good:[];
+    if(!["single","multi","boolean"].includes(type)||!String(q?.theme||"").trim()||!String(q?.text||"").trim()||opts.length<(type==="boolean"?2:3)||opts.length>4)throw new Error("Structure invalide à la question "+(i+1)+".");
+    if(type==="boolean"&&(opts.length!==2||opts[0]!=="Oui"||opts[1]!=="Non"))throw new Error("Format vrai/faux invalide.");
+    if(good.length<1||good.some(x=>!Number.isInteger(x)||x<0||x>=opts.length))throw new Error("Correction invalide.");
+    if((type==="single"||type==="boolean")&&good.length!==1)throw new Error("Nombre de bonnes réponses invalide.");
+    return {theme:String(q.theme).trim(),type,text:String(q.text).trim(),opts,good};
+  });
+  if(new Set(questions.map(q=>q.theme.toLowerCase())).size!==7)throw new Error("Les sept thèmes doivent être distincts.");
+  return {questions};
+}
+
 async function describePhoto(env,photo){
   const result=await aiRun(env,VISION_MODEL,{
     messages:[{role:"user",content:[{type:"text",text:PHOTO_PROMPT},{type:"image_url",image_url:{url:photo}}]}],
@@ -167,7 +204,12 @@ export default {
     if(request.method!=="POST")return reply({error:"Méthode non autorisée."},405);
     if(!env.AI||typeof env.AI.run!=="function")return reply({error:"Binding Workers AI « AI » absent dans Cloudflare."},503);
     let body;try{body=await request.json();}catch{return reply({error:"Corps JSON invalide."},400);}
-    const driver=body.driver||{},answers=Array.isArray(body.answers)?body.answers:[];
+    const driver=body.driver||{};
+    if(new URL(request.url).searchParams.get("mode")==="questions"){
+      try{return reply(await generateQuestions(env));}
+      catch(error){return reply({error:"Impossible de générer le questionnaire : "+String(error?.message||error).slice(0,240)},502);}
+    }
+    const answers=Array.isArray(body.answers)?body.answers:[];
     if(!answers.length)return reply({error:"Les réponses au questionnaire sont absentes."},400);
     const photo=typeof body.photo==="string"&&body.photo.startsWith("data:image/")?body.photo:"";
 
