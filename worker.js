@@ -85,9 +85,9 @@ Rédige le rapport complet et le document fictif personnalisé.`;
      result=await env.AI.run(MODEL,{messages:[{role:"system",content:systemPrompt},{role:"user",content}],max_tokens:2200,temperature:0.75});
     }else throw error;
    }
-   const raw=result?.response||result?.result||"";
-   const parsed=extractObject(raw);
-   if(!parsed)return reply(fallback(driver,"L'IA a répondu dans un format inexploitable. Un dossier de secours a été généré."));
+   const raw=result?.response??result?.result??"";
+const parsed=(raw&&typeof raw==="object")?raw:extractObject(raw);
+if(!parsed)return reply(fallback(driver,"Format inexploitable. Début de la réponse : "+String(raw).slice(0,200)));
    return reply(normalize(parsed,driver));
   }catch(error){
    return reply(fallback(driver,String(error?.message||error)));
