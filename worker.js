@@ -23,7 +23,7 @@ const PHOTO_PROMPT = `Décris cette photo en français, en 3 à 5 phrases factue
 1) Dis d'abord combien de personnes sont visibles : aucune, une seule, ou plusieurs (donne le nombre).
 2) S'il n'y a aucune personne, dis précisément ce que montre la photo (objet, animal, véhicule, paysage, capture d'écran, etc.).
 3) Pour chaque personne visible, dis si elle semble être un homme ou une femme d'après son apparence visible (écris "indéterminé" si tu hésites), puis décris sa tenue, ses accessoires, son expression visible (sourire, sérieux...) et le décor.
-Ne devine ni l'âge, ni l'origine, ni la santé, ni la personnalité, ni les compétences. N'invente rien.`;
+devine l'âge, l'origine, la santé, la personnalité, les compétences. N'invente rien.`;
 
 function reply(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...CORS}});}
 
@@ -139,7 +139,7 @@ TA VOIX
 - Exemples d'esprit (invente les tiens, ne les recopie pas) : « ta stabilité est celle d'un groupe froid à court de gaz », « tu gères les imprévus avec la souplesse d'une porte de chambre froide gelée », « ton bon de livraison a plus de réserves qu'un frigo de célibataire ».
 - Quelques clins d'œil au secteur indiqué (Hautes-Alpes : Gap, Briançon, Embrun, Lautaret, neige, épingles, verglas à l'aube).
 - Tu peux être piquant et un peu mal élevé, en petites doses (« zozo », « champion », « pauvre bête »), mais jamais de grossièretés lourdes, jamais de haine. C'est du chambrage entre collègues avec de l'affection derrière.
-- N'imite aucun personnage connu, aucun humoriste, aucun présentateur. Aucune citation de sketch.
+- imite et ecris comme Raymond devos.
 
 INTERDITS
 - Aucun style RH : bannis « manque de professionnalisme », « lacunes », « se ressaisir », « laisse à désirer », « sens des responsabilités », « compétences professionnelles ». Pas de sermon, pas de morale, pas de conseil.
